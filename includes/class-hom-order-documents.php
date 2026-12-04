@@ -670,7 +670,7 @@ final class HOM_Order_Documents {
             </h1>
 
             <strong>
-                شرکت صنعت گستران الفت
+                شرکت <?php echo esc_html(get_bloginfo('name')); ?>
             </strong>
 
         </div>

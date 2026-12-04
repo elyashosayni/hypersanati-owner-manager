@@ -17,7 +17,7 @@ final class HOM_Seller_Settings_View {
             );
 
         if ('' === $store_name) {
-            $store_name = 'صنعت گستران الفت';
+            $store_name = get_bloginfo('name');
         }
 
         $store_info_label =
