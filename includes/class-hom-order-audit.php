@@ -290,6 +290,9 @@ final class HOM_Order_Audit {
 
         $log[] = [
 
+            'event_id' =>
+                wp_generate_uuid4(),
+
             'event' =>
                 sanitize_key(
                     $event
@@ -395,6 +398,30 @@ final class HOM_Order_Audit {
     ) {
 
         $labels = [
+
+            'failed_payment_followup' =>
+                'پیگیری پرداخت ناموفق',
+
+            'lifecycle_cancel' =>
+                'لغو پرونده',
+
+            'lifecycle_reactivate' =>
+                'فعال‌سازی مجدد پرونده',
+
+            'lifecycle_archive' =>
+                'انتقال به بایگانی',
+
+            'lifecycle_trash' =>
+                'انتقال به سطل زباله',
+
+            'lifecycle_restore' =>
+                'بازگردانی پرونده',
+
+            'lifecycle_payment_recovery' =>
+                'بازگردانی خودکار پس از پرداخت',
+
+            'warehouse_verified' =>
+                'تأیید نهایی انبار',
 
             'assignee_changed' =>
                 'تغییر مسئول پرونده',

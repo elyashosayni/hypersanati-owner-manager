@@ -100,6 +100,39 @@ class HOM_Router {
 
         $post_actions = [
 
+            'hom_order_followup' =>
+                [
+                    HOM_Order_Followup::class,
+                    'handle_request',
+                ],
+
+            'hom_order_followup_sms' =>
+                [
+                    HOM_Order_Followup::class,
+                    'handle_sms_request',
+                ],
+
+            'hom_cart_followup_sms' =>
+                [
+                    HOM_SMS_Dispatcher::class,
+                    'handle_cart_followup',
+                ],
+
+
+            'hom_order_lifecycle' =>
+                [
+                    HOM_Order_Lifecycle::class,
+                    'handle_request',
+                ],
+
+
+            'hom_save_product_stock' =>
+                [
+                    HOM_Product_Price_Stock_Actions::class,
+                    'handle_save_stock',
+                ],
+
+
             'hom_save_preinvoice_prices' =>
                 [
                     HOM_Orders::class,
@@ -122,6 +155,18 @@ class HOM_Router {
                 [
                     HOM_Warehouse_Verification::class,
                     'handle_confirm',
+                ],
+
+            'hom_save_sms_settings' =>
+                [
+                    HOM_SMS_View::class,
+                    'handle_save',
+                ],
+
+            'hom_save_staff_profile' =>
+                [
+                    HOM_Staff_Directory::class,
+                    'handle_save_profile',
                 ],
 
             'hom_create_warehouse_staff' =>

@@ -9,7 +9,7 @@
     margin: 0 0 22px;
     padding: 20px 22px;
 
-    border: 1px solid rgba(159, 133, 97, 0.32);
+    border: 1px solid rgba(130, 156, 181, 0.32);
     border-radius: 15px;
 
     background:
@@ -21,7 +21,7 @@
 
     box-shadow:
         0 8px 24px
-        rgba(94, 68, 32, 0.08);
+        rgba(54, 86, 117, 0.08);
 }
 
 
@@ -34,8 +34,8 @@
 
     border-radius: 14px;
 
-    background: #5e4420;
-    color: #ffa800;
+    background: #1e40af;
+    color: #6095c5;
 
     font-size: 30px;
     font-weight: 800;
@@ -85,10 +85,10 @@
 
     padding: 8px 16px;
 
-    border: 1px solid #5e4420;
+    border: 1px solid #365675;
     border-radius: 9px;
 
-    background: #5e4420;
+    background: #1e40af;
     color: #ffffff;
 
     font-family:
@@ -103,7 +103,7 @@
 
     box-shadow:
         0 5px 14px
-        rgba(94, 68, 32, 0.16);
+        rgba(54, 86, 117, 0.16);
 
     transition:
         background 150ms ease,
@@ -115,9 +115,9 @@
 
 .hom-owner-account-entry__button:hover,
 .hom-owner-account-entry__button:focus-visible {
-    border-color: #493416;
+    border-color: #29445e;
 
-    background: #493416;
+    background: #29445e;
     color: #ffffff;
 
     text-decoration: none !important;
@@ -126,14 +126,14 @@
 
     box-shadow:
         0 7px 17px
-        rgba(94, 68, 32, 0.22);
+        rgba(54, 86, 117, 0.22);
 
     outline: none;
 }
 
 
 .hom-owner-account-entry__arrow {
-    color: #ffa800;
+    color: #6095c5;
 
     font-size: 15px;
     line-height: 1;
@@ -213,27 +213,27 @@
 .dashboard-nav .hom-owner-sidebar-link:visited {
     margin-top: 8px;
 
-    border: 1px solid rgba(159, 133, 97, 0.32);
+    border: 1px solid rgba(130, 156, 181, 0.32);
 
     background:
-        rgba(159, 133, 97, 0.10);
+        rgba(130, 156, 181, 0.10);
 
-    color: #5e4420;
+    color: #365675;
 
     text-decoration: none !important;
 }
 
 
 .dashboard-nav .hom-owner-sidebar-link i {
-    color: #9f8561;
+    color: #829cb5;
 }
 
 
 .dashboard-nav .hom-owner-sidebar-link:hover,
 .dashboard-nav .hom-owner-sidebar-link:focus-visible {
-    border-color: #9f8561;
+    border-color: #829cb5;
 
-    background: #5e4420;
+    background: #1e40af;
     color: #ffffff;
 
     text-decoration: none !important;
@@ -242,7 +242,7 @@
 
 .dashboard-nav .hom-owner-sidebar-link:hover i,
 .dashboard-nav .hom-owner-sidebar-link:focus-visible i {
-    color: #ffa800;
+    color: #6095c5;
 }
 
 
@@ -254,7 +254,7 @@
 
     border:
         1px solid
-        rgba(159, 133, 97, 0.30);
+        rgba(130, 156, 181, 0.30);
 
     border-radius: 16px;
 
@@ -267,7 +267,7 @@
 
     box-shadow:
         0 8px 24px
-        rgba(94, 68, 32, 0.07);
+        rgba(54, 86, 117, 0.07);
 }
 
 
@@ -292,11 +292,11 @@
     background:
         linear-gradient(
             135deg,
-            #5e4420 0%,
-            #493416 100%
+            #1e40af 0%,
+            #29445e 100%
         );
 
-    color: #ffa800;
+    color: #6095c5;
 
     font-size: 20px;
     font-weight: 900;
@@ -308,7 +308,7 @@
 
     margin-bottom: 3px;
 
-    color: #9f8561;
+    color: #829cb5;
 
     font-size: 10px;
     font-weight: 850;
@@ -318,7 +318,7 @@
 .hom-owner-guidance__title {
     display: block;
 
-    color: #493416;
+    color: #29445e;
 
     font-size: 15px;
     line-height: 1.7;
@@ -331,7 +331,7 @@
         0
         0;
 
-    color: #70665c;
+    color: #5e666e;
 
     font-size: 12px;
     line-height: 2;
@@ -420,15 +420,15 @@
     padding: 8px 15px;
 
     border:
-        1px solid #5e4420;
+        1px solid #365675;
 
     border-radius: 10px;
 
     background:
         linear-gradient(
             135deg,
-            #5e4420 0%,
-            #493416 100%
+            #1e40af 0%,
+            #29445e 100%
         );
 
     color: #ffffff !important;
@@ -455,9 +455,9 @@
     border-radius: 50%;
 
     background:
-        rgba(255, 168, 0, 0.18);
+        rgba(96, 149, 197, 0.18);
 
-    color: #ffa800;
+    color: #6095c5;
 
     font-weight: 900;
 }
@@ -465,14 +465,14 @@
 
 .hom-owner-guidance__help:hover,
 .hom-owner-guidance__help:focus-visible {
-    border-color: #9f8561;
+    border-color: #829cb5;
 
     transform:
         translateY(-1px);
 
     box-shadow:
         0 6px 16px
-        rgba(94, 68, 32, 0.20);
+        rgba(54, 86, 117, 0.20);
 
     outline: none;
 }

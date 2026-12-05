@@ -19,7 +19,7 @@ class HOM_View {
 
         return '' !== $name
             ? $name
-            : 'صنعت گستران الفت';
+            : get_bloginfo('name');
     }
 
 
@@ -123,7 +123,11 @@ class HOM_View {
 
         $css_url = HOM_URL
             . 'assets/css/owner-panel.css?ver='
-            . rawurlencode(HOM_VERSION);
+            . rawurlencode(
+                (string) filemtime(
+                    HOM_PATH . 'assets/css/owner-panel.css'
+                )
+            );
 
         ?>
 <!doctype html>
@@ -196,6 +200,20 @@ class HOM_View {
         }
 
         </style>
+
+<?php HOM_Shared_UI::render_assets(); ?>
+
+<script defer src="<?php
+    echo esc_url(
+        add_query_arg(
+            'ver',
+            filemtime(HOM_PATH . 'assets/js/owner-panel.js'),
+            HOM_URL . 'assets/js/owner-panel.js'
+        )
+    );
+?>"></script>
+
+
 
 </head>
 
@@ -622,18 +640,23 @@ class HOM_View {
 
         $allowed = [
             'dashboard',
+            'product-price-stock',
+            'product-price-stock-history',
             'products',
             'product-images',
             'orders',
             'warehouse-check',
             'warehouse-staff',
             'seller-settings',
+            'sms-management',
             'help',
             'help-customers',
             'help-product-images',
+            'help-product-price-stock',
             'help-warehouse-staff',
             'help-customer-center',
             'customer-center',
+            'abandoned-carts',
         ];
 
         return in_array(
@@ -792,6 +815,22 @@ class HOM_View {
                 </span>
             </a>
 
+            <?php if (HOM_Product_Price_Stock_View::can_view()) : ?>
+            <a href="<?php echo esc_url(add_query_arg(
+                'view',
+                'product-price-stock',
+                HOM_Router::panel_url()
+            )); ?>"
+               class="hom-nav-item <?php
+                   echo in_array($current_view, ['product-price-stock', 'product-price-stock-history'], true)
+                       ? 'is-active' : '';
+               ?>">
+                <span class="hom-nav-icon" aria-hidden="true">↕</span>
+                <span>مدیریت قیمت و موجودی</span>
+            </a>
+            <?php endif; ?>
+
+
 
             <a
                 href="<?php
@@ -871,6 +910,42 @@ class HOM_View {
                 </span>
             </a>
 
+            <?php if (HOM_Abandoned_Carts::can_manage()) : ?>
+
+                <a
+                    href="<?php echo esc_url(
+                        add_query_arg(
+                            'view',
+                            'abandoned-carts',
+                            HOM_Router::panel_url()
+                        )
+                    ); ?>"
+                    class="hom-nav-item <?php
+                        echo 'abandoned-carts' === $current_view
+                            ? 'is-active'
+                            : '';
+                    ?>"
+                >
+                    <span class="hom-nav-icon" aria-hidden="true">
+                        <svg width="18" height="18"
+                             viewBox="0 0 24 24"
+                             fill="none"
+                             stroke="currentColor"
+                             stroke-width="1.7"
+                             stroke-linecap="round"
+                             stroke-linejoin="round">
+                            <circle cx="9" cy="21" r="1"/>
+                            <circle cx="19" cy="21" r="1"/>
+                            <path d="M2 3h3l3 13h12l2-9H6"/>
+                            <path d="M12 9v3m0 2h.01"/>
+                        </svg>
+                    </span>
+                    <span>سبدهای رهاشده</span>
+                </a>
+
+            <?php endif; ?>
+
+
 
 
             <a
@@ -897,10 +972,37 @@ class HOM_View {
                 </span>
 
                 <span>
-                    مسئولین تأیید انبار
+                    نقش‌ها و مسئولیت‌ها
                 </span>
             </a>
 
+
+            <?php if (HOM_SMS_Settings::can_manage()) : ?>
+
+                <a href="<?php echo esc_url(
+                    HOM_SMS_View::url()
+                ); ?>"
+                   class="hom-nav-item <?php echo
+                       'sms-management' === $current_view
+                           ? 'is-active' : ''; ?>">
+
+                    <span class="hom-nav-icon" aria-hidden="true">
+                        <svg width="18" height="18"
+                             viewBox="0 0 24 24"
+                             fill="none"
+                             stroke="currentColor"
+                             stroke-width="1.7"
+                             stroke-linejoin="round">
+                            <path d="M21 4H3v13h5l4 4 4-4h5z"/>
+                            <path d="M7 8h10M7 12h7"/>
+                        </svg>
+                    </span>
+
+                    <span>مدیریت پیامک‌ها</span>
+
+                </a>
+
+            <?php endif; ?>
 
             <a
                 href="<?php
@@ -954,6 +1056,7 @@ class HOM_View {
                         'help',
                         'help-customers',
                         'help-product-images',
+                        'help-product-price-stock',
                         'help-warehouse-staff',
                     ],
                     true
@@ -1165,9 +1268,17 @@ class HOM_View {
 
                 HOM_Warehouse_Staff_View::render();
 
+            } elseif ('sms-management' === $current_view) {
+
+                HOM_SMS_View::render();
+
             } elseif ('seller-settings' === $current_view) {
 
                 HOM_Seller_Settings_View::render();
+
+            } elseif ('abandoned-carts' === $current_view) {
+
+                HOM_Abandoned_Cart_View::render();
 
             } elseif ('customer-center' === $current_view) {
 
@@ -1204,6 +1315,18 @@ class HOM_View {
             ) {
 
                 self::render_help_customer_center_content();
+
+            } elseif ('help-product-price-stock' === $current_view) {
+
+                HOM_Product_Price_Stock_Help::render();
+
+            } elseif ('product-price-stock-history' === $current_view) {
+
+                HOM_Price_Stock_History_View::render();
+
+            } elseif ('product-price-stock' === $current_view) {
+
+                HOM_Product_Price_Stock_View::render();
 
             } elseif ('product-images' === $current_view) {
 
@@ -2632,7 +2755,7 @@ class HOM_View {
                         $_GET['status']
                     )
                 )
-                : 'all';
+                : 'preinvoice-review';
 
 
         $page =
@@ -2678,6 +2801,24 @@ class HOM_View {
             HOM_Orders::summary_counts();
 
 
+        $stage_guides = HOM_Order_Stage_Guide::stages();
+
+        $stage_colors = array_column(
+            $stage_guides,
+            'color'
+        );
+
+        $stage_colors = array_combine(
+            array_keys($stage_guides),
+            $stage_colors
+        );
+
+        if (!empty($counts['failed'])) {
+            $stage_colors['failed'] =
+                HOM_Order_Followup::aggregate_color();
+        }
+
+
         $customer_help_url =
             add_query_arg(
                 'view',
@@ -2713,6 +2854,21 @@ class HOM_View {
 
             'completed' =>
                 'تحویل شده',
+
+            'cancelled' =>
+                'لغو شده',
+
+            'refunded' =>
+                'مسترد شده',
+
+            'failed' =>
+                'ناموفق',
+
+            'archived' =>
+                'بایگانی',
+
+            'trashed' =>
+                'سطل زباله',
         ];
 
         ?>
@@ -2851,6 +3007,8 @@ class HOM_View {
                     );
                 ?>
 
+                <div class="hom-order-stage-wrapper hom-guide-<?php echo esc_attr($stage_colors[$filter_status] ?? 'neutral'); ?>">
+
                 <a
                     href="<?php
                     echo esc_url($url);
@@ -2861,6 +3019,16 @@ class HOM_View {
                         : '';
                     ?>"
                 >
+
+                    <?php if ($count > 0) : ?>
+                        <span
+                            class="hom-order-unread-dot hom-stage-<?php echo esc_attr($stage_colors[$filter_status] ?? 'neutral'); ?>"
+                            title="نشانگر وضعیت پرونده"
+                            role="img"
+                            aria-label="نشانگر وضعیت پرونده"
+                        ></span>
+                    <?php endif; ?>
+
 
                     <strong>
                         <?php
@@ -2881,6 +3049,41 @@ class HOM_View {
                     </span>
 
                 </a>
+
+                <?php
+                $guide = $stage_guides[$filter_status] ?? [];
+
+                $guide_url = $customer_help_url
+                    . '#hom-order-stage-'
+                    . sanitize_key($filter_status);
+                ?>
+
+                <button
+                    type="button"
+                    class="hom-order-stage-eye"
+                    title="راهنمای این مرحله"
+                    aria-label="<?php echo esc_attr('راهنمای ' . $label); ?>"
+                    data-title="<?php echo esc_attr($label); ?>"
+                    data-owner="<?php echo esc_attr($guide['owner'] ?? ''); ?>"
+                    data-description="<?php echo esc_attr($guide['description'] ?? ''); ?>"
+                    data-action="<?php echo esc_attr($guide['action'] ?? ''); ?>"
+                    data-next="<?php echo esc_attr($guide['next'] ?? ''); ?>"
+                    data-guide-url="<?php echo esc_url($guide_url); ?>"
+                >
+                    <svg width="19" height="19"
+                         viewBox="0 0 24 24"
+                         fill="none"
+                         stroke="currentColor"
+                         stroke-width="1.7"
+                         stroke-linecap="round"
+                         stroke-linejoin="round"
+                         aria-hidden="true">
+                        <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/>
+                        <circle cx="12" cy="12" r="3"/>
+                    </svg>
+                </button>
+
+                </div>
 
             <?php endforeach; ?>
 
@@ -2948,6 +3151,31 @@ class HOM_View {
                                 HOM_Orders::detail_url(
                                     $item['id']
                                 );
+
+                            $row_stage =
+                                'active' !== ($item['lifecycle_state'] ?? 'active')
+                                    ? $item['lifecycle_state']
+                                    : $item['status'];
+
+                            $row_color =
+                                $stage_colors[$row_stage] ?? 'neutral';
+
+                            $row_followup = [];
+
+                            if (
+                                $row_order
+                                && 'failed' === $row_stage
+                            ) {
+
+                                $row_followup =
+                                    HOM_Order_Followup::data($row_order);
+
+                                $row_color =
+                                    HOM_Order_Followup::outcome_color(
+                                        $row_followup['outcome'] ?? ''
+                                    );
+                            }
+
 
 
                             $contact =
@@ -3124,6 +3352,16 @@ class HOM_View {
 
                                     <div class="hom-order-number-cell">
 
+                                        <?php if (isset($stage_colors[$row_stage])) : ?>
+                                            <span
+                                                class="hom-order-unread-dot hom-order-unread-dot-inline hom-stage-<?php echo esc_attr($row_color); ?>"
+                                                title="نشانگر وضعیت پرونده"
+                                                role="img"
+                                                aria-label="نشانگر وضعیت پرونده"
+                                            ></span>
+                                        <?php endif; ?>
+
+
                                         <strong>
 
                                             <a
@@ -3253,6 +3491,20 @@ class HOM_View {
                                         );
                                         ?>
                                     </span>
+
+
+                                    <?php if ('failed' === $row_stage) : ?>
+
+                                        <span class="hom-followup-list-label hom-followup-color-<?php
+                                            echo esc_attr($row_color);
+                                        ?>">
+                                            <?php echo esc_html(
+                                                $row_followup['label']
+                                                ?? 'در انتظار پیگیری'
+                                            ); ?>
+                                        </span>
+
+                                    <?php endif; ?>
 
                                 </td>
 
@@ -3545,7 +3797,7 @@ class HOM_View {
 
         <div class="hom-help-page">
 
-            <section class="hom-help-hero">
+            <section class="hom-help-hero hom-help-hero-standard">
 
                 <div class="hom-help-hero__icon">
                     ?
@@ -3582,7 +3834,7 @@ class HOM_View {
                         $customer_help_url
                     );
                     ?>"
-                    class="hom-help-branch-card is-primary"
+                    class="hom-help-branch-card"
                 >
 
                     <span class="hom-help-branch-card__icon">
@@ -3674,7 +3926,7 @@ class HOM_View {
                         </span>
 
                         <h2>
-                            راهنمای مسئولین تأیید انبار
+                            راهنمای تنظیم نقش‌ها و مسئولیت‌ها
                         </h2>
 
                         <p>
@@ -3730,6 +3982,47 @@ class HOM_View {
                 </a>
 
 
+
+                <?php if (HOM_Product_Price_Stock_View::can_view()) : ?>
+
+                <a
+                    href="<?php echo esc_url(add_query_arg(
+                        'view',
+                        'help-product-price-stock',
+                        HOM_Router::panel_url()
+                    )); ?>"
+                    class="hom-help-branch-card"
+                >
+
+                    <span class="hom-help-branch-card__icon">
+                        💰
+                    </span>
+
+                    <div>
+
+                        <span class="hom-help-kicker">
+                            قیمت‌گذاری و موجودی
+                        </span>
+
+                        <h2>
+                            راهنمای مدیریت قیمت و موجودی
+                        </h2>
+
+                        <p>
+                            جستجوی محصولات فروش آنلاین، تغییر قیمت،
+                            مدیریت موجودی و عملیات گروهی.
+                        </p>
+
+                    </div>
+
+                    <span class="hom-help-branch-card__arrow">
+                        ←
+                    </span>
+
+                </a>
+
+                <?php endif; ?>
+
             </section>
 
         </div>
@@ -3762,48 +4055,267 @@ class HOM_View {
         <div class="hom-help-page hom-customer-help-page">
 
 
-            <section class="hom-help-hero">
+            <section class="hom-help-hero hom-help-hero-standard">
 
-                <div>
+                <div class="hom-help-hero__icon" aria-hidden="true">
+                    👥
+                </div>
 
-                    <span class="hom-help-hero__eyebrow">
+                <div class="hom-help-hero__content">
+
+                    <span class="hom-help-kicker">
                         راهنمای کار روزانه واحد فروش
                     </span>
 
-                    <h1>
-                        راهنمای مدیریت سفارش‌ها
-                    </h1>
+                    <h1>راهنمای مدیریت سفارش‌ها</h1>
 
-                    <p>
-                        این بخش برای مدیریت پرونده مشتری از زمان
+                    <p>این بخش برای مدیریت پرونده مشتری از زمان
                         ثبت پیش‌فاکتور تا قیمت‌گذاری، پرداخت،
                         آماده‌سازی، ارسال و تحویل طراحی شده است.
                         لازم نیست همه قسمت‌های صفحه را همیشه باز کنید؛
-                        فقط بخشی را باز کنید که برای اقدام فعلی شما لازم است.
-                    </p>
+                        فقط بخشی را باز کنید که برای اقدام فعلی شما لازم است.</p>
 
-                </div>
+                    <div class="hom-help-hero__actions">
 
+                        <a
+                            href="<?php echo esc_url($orders_url); ?>"
+                            class="hom-help-action hom-help-action-primary"
+                        >
+                            رفتن به مدیریت سفارش‌ها
+                        </a>
 
-                <div class="hom-help-hero__actions">
+                        <a
+                            href="<?php echo esc_url($help_index_url); ?>"
+                            class="hom-help-action hom-help-action-secondary"
+                        >
+                            ← بازگشت به راهنمای پنل
+                        </a>
 
-                    <a
-                        href="<?php echo esc_url($orders_url); ?>"
-                        class="hom-help-action hom-help-action-primary"
-                    >
-                        رفتن به مدیریت مشتریان
-                    </a>
-
-                    <a
-                        href="<?php echo esc_url($help_index_url); ?>"
-                        class="hom-help-action hom-help-action-secondary"
-                    >
-                        ← بازگشت به راهنمای پنل
-                    </a>
+                    </div>
 
                 </div>
 
             </section>
+
+            <section class="hom-help-topic">
+
+                <div class="hom-help-topic__heading hom-stage-guide-heading">
+                    <div>
+                        <h2>راهنمای کارت‌های مدیریت سفارش‌ها</h2>
+                        <p>
+    برای هر وضعیت، وظایف واحد فروش، اقدامات قابل انجام،
+    محدودیت‌ها و مسیر ادامه پرونده توضیح داده شده است.
+    عملیات داخل صفحه جزئیات پرونده و متناسب با سطح
+    دسترسی شما انجام می‌شود.
+</p>
+                    </div>
+                </div>
+
+                <div class="hom-order-stage-help-list">
+
+    <?php
+    $detailed_guides = HOM_Order_Stage_Guide::detailed_stages();
+
+    $tutorial_labels = [
+        'hom-guide-customer' => 'اطلاعات مشتری',
+        'hom-guide-pricing' => 'آموزش قیمت‌گذاری',
+        'hom-guide-payment' => 'آموزش پرداخت',
+        'hom-guide-documents' => 'چاپ و دریافت اسناد',
+        'hom-guide-shipping' => 'آموزش ارسال و تحویل',
+        'hom-guide-progress' => 'مراحل سفارش',
+        'hom-guide-corrections' => 'ثبت دلیل اصلاح',
+        'hom-help-customer-audit' => 'سوابق و رخدادها',
+    ];
+
+    $related_tutorials = [
+        'all' => [
+            'hom-guide-progress',
+            'hom-guide-customer',
+        ],
+        'preinvoice-review' => [
+            'hom-guide-pricing',
+            'hom-guide-customer',
+            'hom-guide-corrections',
+        ],
+        'preinv-approved' => [
+            'hom-guide-pricing',
+            'hom-guide-payment',
+        ],
+        'pending' => [
+            'hom-guide-payment',
+        ],
+        'on-hold' => [
+            'hom-guide-payment',
+            'hom-help-customer-audit',
+        ],
+        'processing' => [
+            'hom-guide-documents',
+            'hom-guide-progress',
+        ],
+        'hom-ready' => [
+            'hom-guide-shipping',
+            'hom-guide-documents',
+        ],
+        'hom-shipped' => [
+            'hom-guide-shipping',
+            'hom-guide-corrections',
+        ],
+        'completed' => [
+            'hom-guide-documents',
+            'hom-help-customer-audit',
+        ],
+        'cancelled' => [
+            'hom-help-customer-audit',
+            'hom-guide-payment',
+        ],
+        'refunded' => [
+            'hom-guide-payment',
+            'hom-help-customer-audit',
+        ],
+        'failed' => [
+            'hom-guide-payment',
+            'hom-help-customer-audit',
+        ],
+        'archived' => [
+            'hom-help-customer-audit',
+        ],
+        'trashed' => [
+            'hom-help-customer-audit',
+        ],
+    ];
+
+
+
+    $stage_labels = [
+        'all' => 'همه پرونده‌ها',
+        'preinvoice-review' => 'پیش‌فاکتور جدید',
+        'preinv-approved' => 'تأیید شده',
+        'pending' => 'انتظار پرداخت',
+        'on-hold' => 'در انتظار بررسی',
+        'processing' => 'در حال آماده‌سازی',
+        'hom-ready' => 'آماده ارسال',
+        'hom-shipped' => 'ارسال شده',
+        'completed' => 'تحویل شده',
+        'cancelled' => 'لغو شده',
+        'refunded' => 'استرداد وجه',
+        'failed' => 'ناموفق',
+        'archived' => 'بایگانی',
+        'trashed' => 'سطل زباله',
+    ];
+
+    foreach (HOM_Order_Stage_Guide::stages() as $stage => $guide) :
+
+        $detail = $detailed_guides[$stage];
+        $label = $stage_labels[$stage];
+        $color = $guide['color'];
+
+        $stage_url = add_query_arg(
+            'status',
+            $stage,
+            $orders_url
+        );
+    ?>
+
+        <article
+            class="hom-order-stage-help-item hom-guide-<?php echo esc_attr($color); ?>"
+            id="<?php echo esc_attr('hom-order-stage-' . $stage); ?>"
+        >
+
+            <header class="hom-stage-help-header">
+
+                <div class="hom-stage-help-title">
+
+                    <span
+                        class="hom-stage-help-indicator"
+                        aria-hidden="true"
+                    ></span>
+
+                    <h3><?php echo esc_html($label); ?></h3>
+
+                </div>
+
+                <span class="hom-stage-help-owner">
+                    <?php echo esc_html($guide['owner']); ?>
+                </span>
+
+            </header>
+
+            <div class="hom-stage-help-body">
+
+                <p class="hom-stage-help-intro">
+                    <?php echo esc_html($detail['intro']); ?>
+                </p>
+
+                <h4>در این مرحله چه کارهایی انجام دهیم؟</h4>
+
+                <ol class="hom-stage-help-tasks">
+
+                    <?php foreach ($detail['tasks'] as $task) : ?>
+
+                        <li><?php echo esc_html($task); ?></li>
+
+                    <?php endforeach; ?>
+
+                </ol>
+
+                <div class="hom-stage-help-note">
+
+                    <strong>نکته مهم</strong>
+
+                    <p><?php echo esc_html($detail['warning']); ?></p>
+
+                </div>
+
+                <div class="hom-stage-help-result">
+
+                    <strong>نتیجه این مرحله</strong>
+
+                    <p><?php echo esc_html($detail['result']); ?></p>
+
+                </div>
+
+            </div>
+
+
+<div class="hom-stage-related-tutorials">
+
+    <strong>آموزش‌های مرتبط</strong>
+
+    <div>
+
+        <?php foreach ($related_tutorials[$stage] ?? [] as $tutorial) : ?>
+
+            <a href="<?php echo esc_attr('#' . $tutorial); ?>">
+                <?php echo esc_html($tutorial_labels[$tutorial]); ?>
+                <span aria-hidden="true">←</span>
+            </a>
+
+        <?php endforeach; ?>
+
+    </div>
+
+</div>
+
+<footer class="hom-stage-help-footer">
+
+                <a
+                    class="hom-stage-help-return"
+                    href="<?php echo esc_url($stage_url); ?>"
+                >
+                    بازگشت به پردازش سفارش‌ها
+                    <span aria-hidden="true">←</span>
+                </a>
+
+            </footer>
+
+        </article>
+
+    <?php endforeach; ?>
+
+                </div>
+
+            </section>
+
 
 
 
@@ -4043,107 +4555,11 @@ class HOM_View {
 
 
 
-            <section class="hom-help-topic">
-
-                <div class="hom-help-topic__heading">
-
-                    <span class="hom-help-topic__icon">
-                        🚦
-                    </span>
-
-                    <div>
-
-                        <span class="hom-help-topic__eyebrow">
-                            تشخیص اقدام بعدی
-                        </span>
-
-                        <h2>
-                            وضعیت پرونده به شما می‌گوید چه کاری لازم است
-                        </h2>
-
-                    </div>
-
-                </div>
-
-
-                <div class="hom-help-status-table">
-
-                    <div class="hom-help-status-row">
-                        <strong>پیش‌فاکتور جدید</strong>
-                        <span>
-                            اطلاعات مشتری را بررسی کنید،
-                            سپس اقلام را قیمت‌گذاری کنید.
-                        </span>
-                    </div>
-
-
-                    <div class="hom-help-status-row">
-                        <strong>تأیید شده</strong>
-                        <span>
-                            قیمت‌گذاری انجام شده و پرونده
-                            برای ادامه فرایند پرداخت آماده است.
-                        </span>
-                    </div>
-
-
-                    <div class="hom-help-status-row">
-                        <strong>انتظار پرداخت</strong>
-                        <span>
-                            وضعیت پرداخت مشتری را بررسی کنید.
-                        </span>
-                    </div>
-
-
-                    <div class="hom-help-status-row">
-                        <strong>در انتظار بررسی</strong>
-                        <span>
-                            پرونده نیازمند بررسی واحد فروش است.
-                        </span>
-                    </div>
-
-
-                    <div class="hom-help-status-row">
-                        <strong>در حال آماده‌سازی</strong>
-                        <span>
-                            سفارش وارد عملیات تأمین،
-                            جمع‌آوری یا بسته‌بندی شده است.
-                        </span>
-                    </div>
-
-
-                    <div class="hom-help-status-row">
-                        <strong>آماده ارسال</strong>
-                        <span>
-                            اطلاعات ارسال را کنترل و
-                            ارسال سفارش را ثبت کنید.
-                        </span>
-                    </div>
-
-
-                    <div class="hom-help-status-row">
-                        <strong>ارسال شده</strong>
-                        <span>
-                            کد رهگیری و وضعیت تحویل
-                            را در صورت نیاز بررسی کنید.
-                        </span>
-                    </div>
-
-
-                    <div class="hom-help-status-row">
-                        <strong>تحویل شده</strong>
-                        <span>
-                            عملیات اصلی پرونده پایان یافته است.
-                            فقط در صورت نیاز سوابق را بررسی کنید.
-                        </span>
-                    </div>
-
-                </div>
-
-            </section>
 
 
 
-            <section class="hom-help-topic">
+
+            <section id="hom-guide-customer" class="hom-help-topic">
 
                 <div class="hom-help-topic__heading">
 
@@ -4239,7 +4655,7 @@ class HOM_View {
 
 
 
-            <section class="hom-help-topic">
+            <section id="hom-guide-pricing" class="hom-help-topic">
 
                 <div class="hom-help-topic__heading">
 
@@ -4337,7 +4753,7 @@ class HOM_View {
 
 
 
-            <section class="hom-help-topic">
+            <section id="hom-guide-payment" class="hom-help-topic">
 
                 <div class="hom-help-topic__heading">
 
@@ -4435,7 +4851,7 @@ class HOM_View {
 
 
 
-            <section class="hom-help-topic">
+            <section id="hom-guide-documents" class="hom-help-topic">
 
                 <div class="hom-help-topic__heading">
 
@@ -4527,7 +4943,7 @@ class HOM_View {
 
 
 
-            <section class="hom-help-topic">
+            <section id="hom-guide-shipping" class="hom-help-topic">
 
                 <div class="hom-help-topic__heading">
 
@@ -4614,7 +5030,7 @@ class HOM_View {
 
 
 
-            <section class="hom-help-topic">
+            <section id="hom-guide-progress" class="hom-help-topic">
 
                 <div class="hom-help-topic__heading">
 
@@ -4896,7 +5312,7 @@ class HOM_View {
 
 
 
-            <section class="hom-help-topic">
+            <section id="hom-guide-corrections" class="hom-help-topic">
 
                 <div class="hom-help-topic__heading">
 
@@ -5152,17 +5568,7 @@ class HOM_View {
             ?>
 
 
-            <div class="hom-help-page-back">
 
-                <a
-                    href="<?php echo esc_url($help_index_url); ?>"
-                    class="hom-help-action hom-help-action-secondary"
-                >
-                    <span aria-hidden="true">←</span>
-                    بازگشت به راهنمای پنل
-                </a>
-
-            </div>
 
 
         </div>
@@ -5193,9 +5599,9 @@ class HOM_View {
 
         <div class="hom-help-page">
 
-            <section class="hom-help-hero">
+            <section class="hom-help-hero hom-help-hero-standard">
 
-                <div class="hom-help-hero__icon">
+                <div class="hom-help-hero__icon" aria-hidden="true">
                     🖼️
                 </div>
 
@@ -5205,37 +5611,37 @@ class HOM_View {
                         راهنمای مدیریت تصاویر محصولات
                     </span>
 
-                    <h1>
-                        راهنمای کامل مدیریت تصاویر محصولات
-                    </h1>
+                    <h1>راهنمای کامل مدیریت تصاویر محصولات</h1>
 
-                    <p>
-                        در این صفحه روش پیدا کردن محصول صحیح،
+                    <p>در این صفحه روش پیدا کردن محصول صحیح،
                         کنترل کدهای فنی، انتخاب تصویر اصلی،
                         مدیریت گالری، کار با ویرایشگر، واترمارک،
-                        آپلود و ذخیره نهایی تصاویر توضیح داده شده است.
-                    </p>
+                        آپلود و ذخیره نهایی تصاویر توضیح داده شده است.</p>
+
+                    <div class="hom-help-hero__actions">
+
+                        <a
+                            href="<?php echo esc_url($products_url); ?>"
+                            class="hom-help-action hom-help-action-primary"
+                        >
+                            رفتن به مدیریت تصاویر محصولات
+                        </a>
+
+                        <a
+                            href="<?php echo esc_url($help_index_url); ?>"
+                            class="hom-help-action hom-help-action-secondary"
+                        >
+                            ← بازگشت به راهنمای پنل
+                        </a>
+
+                    </div>
 
                 </div>
 
             </section>
 
 
-            <div class="hom-help-page-back">
 
-                <a
-                    href="<?php
-                    echo esc_url(
-                        $help_index_url
-                    );
-                    ?>"
-                    class="hom-help-action hom-help-action-secondary"
-                >
-                    <span aria-hidden="true">←</span>
-                    بازگشت به راهنمای پنل
-                </a>
-
-            </div>
 
 
             <section
@@ -5429,7 +5835,7 @@ class HOM_View {
                         </p>
 
                         <p>
-                            واترمارک «صنعت گستران الفت» به‌صورت
+                            واترمارک «<?php echo esc_html(get_bloginfo('name')); ?>» به‌صورت
                             خودکار روی نسخه جدید اعمال می‌شود.
                         </p>
 
@@ -5579,27 +5985,24 @@ class HOM_View {
 
         <div class="hom-help-page hom-warehouse-help-page">
 
-            <section class="hom-help-hero">
+            <section class="hom-help-hero hom-help-hero-standard">
 
-                <div class="hom-help-hero__icon">
+                <div class="hom-help-hero__icon" aria-hidden="true">
                     📦
                 </div>
 
                 <div class="hom-help-hero__content">
 
                     <span class="hom-help-kicker">
-                        راهنمای انبار و کنترل نهایی
+                        راهنمای مدیریت کاربران و مسئولیت‌های فروشگاه
                     </span>
 
-                    <h1>
-                        راهنمای مسئولین تأیید انبار
-                    </h1>
+                    <h1>راهنمای تنظیم نقش‌ها و مسئولیت‌ها</h1>
 
                     <p>
-                        این بخش نحوه تعریف مسئول انبار،
-                        جداسازی حساب او از مدیر فروشگاه،
-                        ورود از QR، کنترل تمام اقلام سفارش
-                        و ثبت تأیید نهایی انبار را توضیح می‌دهد.
+                        در این راهنما با نحوه تعیین نقش کاربران،
+                        تقسیم مسئولیت‌های فروشگاه، تنظیم دریافت پیامک‌ها
+                        و مدیریت مستقل مسئولین انبار آشنا می‌شوید.
                     </p>
 
                     <div class="hom-help-hero__actions">
@@ -5608,7 +6011,7 @@ class HOM_View {
                             href="<?php echo esc_url($staff_url); ?>"
                             class="hom-help-action hom-help-action-primary"
                         >
-                            مدیریت مسئولین انبار
+                            رفتن به تنظیم نقش‌ها و مسئولیت‌ها
                         </a>
 
                         <a
@@ -5624,6 +6027,215 @@ class HOM_View {
 
             </section>
 
+
+
+            <section class="hom-help-topic">
+
+                <div class="hom-help-topic__heading">
+                    <span class="hom-help-topic__icon">👥</span>
+                    <div>
+                        <span class="hom-help-topic__eyebrow">
+                            ساختار دسترسی
+                        </span>
+                        <h2>تفاوت نقش کاربری و مسئولیت سازمانی</h2>
+                    </div>
+                </div>
+
+                <div class="hom-help-two-column">
+
+                    <article class="hom-help-info-panel">
+                        <h3>نقش کاربری</h3>
+                        <p>
+                            نقش کاربری وردپرس تعیین می‌کند که هر فرد
+                            به کدام امکانات و بخش‌های سایت دسترسی دارد.
+                            این نقش توسط مدیر سیستم تعیین می‌شود.
+                        </p>
+                    </article>
+
+                    <article class="hom-help-info-panel">
+                        <h3>مسئولیت سازمانی</h3>
+                        <p>
+                            مسئولیت سازمانی مشخص می‌کند هر فرد چه وظیفه‌ای
+                            در مجموعه دارد و چه اطلاع‌رسانی‌هایی دریافت کند.
+                            انتخاب مسئولیت به‌تنهایی مجوز جدید ایجاد نمی‌کند.
+                        </p>
+                    </article>
+
+                </div>
+
+                <div class="hom-help-important">
+                    <strong>حساب مشتری با حساب کارکنان متفاوت است.</strong>
+                    <p>
+                        ثبت‌نام مشتری در فروشگاه باعث دسترسی او
+                        به پنل مدیریت نمی‌شود.
+                    </p>
+                </div>
+
+            </section>
+
+            <section class="hom-help-topic">
+
+                <div class="hom-help-topic__heading">
+                    <span class="hom-help-topic__icon">⚙️</span>
+                    <div>
+                        <span class="hom-help-topic__eyebrow">
+                            مدیریت کارکنان
+                        </span>
+                        <h2>چگونه مسئولیت کارکنان را تنظیم کنیم؟</h2>
+                    </div>
+                </div>
+
+                <ol class="hom-help-daily-checklist">
+
+                    <li>
+                        مدیر سیستم ابتدا از بخش کاربران وردپرس،
+                        نقش مدیر پنل فروشگاه الفت را به فرد مجاز اختصاص دهد.
+                    </li>
+
+                    <li>
+                        وارد بخش تنظیم نقش‌ها و مسئولیت‌ها شوید.
+                    </li>
+
+                    <li>
+                        با جستجوی نام یا فیلتر نوع حساب،
+                        کاربر موردنظر را پیدا کنید.
+                    </li>
+
+                    <li>
+                        مسئولیت‌های سازمانی فرد را متناسب با
+                        وظایف واقعی او انتخاب کنید.
+                    </li>
+
+                    <li>
+                        شماره همراه و رویدادهای پیامکی موردنیاز
+                        را مشخص و تنظیمات را ذخیره کنید.
+                    </li>
+
+                </ol>
+
+                <div class="hom-help-important">
+                    <strong>حفاظت از حساب مدیر سیستم</strong>
+                    <p>
+                        تنظیمات حساب مدیر سیستم فقط توسط کاربری
+                        با دسترسی مدیریت سیستم قابل تغییر است.
+                    </p>
+                </div>
+
+            </section>
+
+            <section class="hom-help-topic">
+
+                <div class="hom-help-topic__heading">
+                    <span class="hom-help-topic__icon">📋</span>
+                    <div>
+                        <span class="hom-help-topic__eyebrow">
+                            تقسیم وظایف
+                        </span>
+                        <h2>مسئولیت‌های سازمانی فروشگاه</h2>
+                    </div>
+                </div>
+
+                <div class="hom-customer-help-principles">
+
+                    <article>
+                        <strong>مدیر</strong>
+                        <p>
+                            نظارت بر عملکرد فروشگاه، پیگیری پرونده‌ها
+                            و هماهنگی میان مسئولان مجموعه.
+                        </p>
+                    </article>
+
+                    <article>
+                        <strong>مسئول پیش‌فاکتور</strong>
+                        <p>
+                            بررسی درخواست‌های مشتریان،
+                            تعیین قیمت و آماده‌سازی پیش‌فاکتورها.
+                        </p>
+                    </article>
+
+                    <article>
+                        <strong>اپراتور فروش</strong>
+                        <p>
+                            پیگیری مشتریان، ثبت اطلاعات
+                            و انجام امور فروش در محدوده دسترسی حساب.
+                        </p>
+                    </article>
+
+                    <article>
+                        <strong>مسئول انبار</strong>
+                        <p>
+                            کنترل فیزیکی تمام اقلام سفارش
+                            و ثبت تأیید نهایی با حساب مستقل انبار.
+                        </p>
+                    </article>
+
+                </div>
+
+            </section>
+
+            <section class="hom-help-topic">
+
+                <div class="hom-help-topic__heading">
+                    <span class="hom-help-topic__icon">📩</span>
+                    <div>
+                        <span class="hom-help-topic__eyebrow">
+                            اطلاع‌رسانی کارکنان
+                        </span>
+                        <h2>تنظیم دریافت پیامک‌های مدیریتی</h2>
+                    </div>
+                </div>
+
+                <ol class="hom-help-daily-checklist">
+
+                    <li>
+                        شماره همراه معتبر هر مسئول را ثبت کنید.
+                    </li>
+
+                    <li>
+                        دریافت پیامک را برای همان فرد فعال کنید.
+                    </li>
+
+                    <li>
+                        فقط رویدادهای مرتبط با وظایف فرد را انتخاب کنید.
+                    </li>
+
+                    <li>
+                        از بخش مدیریت پیامک‌ها، فعال بودن رویداد
+                        و تنظیمات کلی ارسال را بررسی کنید.
+                    </li>
+
+                    <li>
+                        برای توقف دریافت پیامک یک فرد،
+                        تنظیمات اطلاع‌رسانی همان حساب را غیرفعال کنید.
+                    </li>
+
+                </ol>
+
+                <div class="hom-help-important">
+                    <strong>
+                        غیرفعال کردن پیامک با لغو دسترسی کاربر متفاوت است.
+                    </strong>
+                    <p>
+                        تنظیمات اطلاع‌رسانی کارکنان به‌تنهایی
+                        نقش وردپرس یا مجوزهای عملیاتی آنان را تغییر نمی‌دهد.
+                        در حالت آزمایشی هیچ پیامک واقعی ارسال نمی‌شود.
+                    </p>
+                </div>
+
+                <a
+                    class="hom-help-action hom-help-action-primary"
+                    href="<?php echo esc_url(
+                        add_query_arg(
+                            'view',
+                            'sms-management',
+                            HOM_Router::panel_url()
+                        )
+                    ); ?>"
+                >
+                    رفتن به مدیریت پیامک‌ها
+                </a>
+
+            </section>
 
             <section class="hom-help-topic">
 
@@ -5664,9 +6276,9 @@ class HOM_View {
                         <p>
                             برای هر مسئول تأیید انبار باید یک
                             نام کاربری و رمز عبور مستقل ساخته شود.
-                            حتی اگر خود مدیر فروشگاه بخواهد عملیات
-                            انبار را انجام دهد، باید برای این کار
-                            یک حساب مستقل انبار داشته باشد.
+                            تأیید فیزیکی کالا بر عهده مسئول مستقل انبار است.
+                            مدیر یا اپراتور فروشگاه نباید به جای
+                            مسئول انبار تأیید نهایی را ثبت کند.
                         </p>
 
                         <p>
@@ -5714,7 +6326,7 @@ class HOM_View {
                         <div>
 
                             <strong>
-                                وارد «مسئولین تأیید انبار» شوید
+                                وارد «تنظیم نقش‌ها و مسئولیت‌ها» شوید
                             </strong>
 
                             <p>
@@ -6294,10 +6906,9 @@ class HOM_View {
                     </p>
 
                     <p>
-                        اتصال شماره موبایل و OTP در مرحله بعد
-                        روی همین حساب‌ها اضافه خواهد شد؛
-                        بنابراین نیازی به ساخت مجدد ساختار
-                        نقش و دسترسی انبار نخواهد بود.
+                        شماره همراه ثبت‌شده برای اطلاع‌رسانی کارکنان
+                        به‌تنهایی روش ورود یا مجوزهای حساب را تغییر نمی‌دهد.
+                        تنظیمات احراز هویت از تنظیمات پیامک‌های عملیاتی مستقل است.
                     </p>
 
                 </div>
@@ -6305,17 +6916,7 @@ class HOM_View {
             </section>
 
 
-            <div class="hom-help-page-back">
 
-                <a
-                    href="<?php echo esc_url($help_index_url); ?>"
-                    class="hom-help-action hom-help-action-secondary"
-                >
-                    <span aria-hidden="true">←</span>
-                    بازگشت به راهنمای پنل
-                </a>
-
-            </div>
 
         </div>
 
@@ -6348,10 +6949,10 @@ class HOM_View {
 <div class="hom-help-page hom-customer-center-help-page">
 
 
-<section class="hom-help-hero">
+<section class="hom-help-hero hom-help-hero-standard">
 
-                <div class="hom-help-hero__icon">
-                    📦
+                <div class="hom-help-hero__icon" aria-hidden="true">
+                    💬
                 </div>
 
                 <div class="hom-help-hero__content">
@@ -6360,15 +6961,11 @@ class HOM_View {
                         راهنمای کار روزانه واحد پشتیبانی و کنترل نهایی
                     </span>
 
-                    <h1>
-                        راهنمای پشتیبانی مشتریان
-                    </h1>
+                    <h1>راهنمای پشتیبانی مشتریان</h1>
 
-                    <p>
-مدیریت نقد و نظرات مشتریان، پرسش‌های محصولات،
+                    <p>مدیریت نقد و نظرات مشتریان، پرسش‌های محصولات،
 پاسخ‌گویی کاربران و کنترل نمایش محتوای ثبت‌شده
-در فروشگاه از این بخش انجام می‌شود.
-</p>
+در فروشگاه از این بخش انجام می‌شود.</p>
 
                     <div class="hom-help-hero__actions">
 
@@ -6376,7 +6973,7 @@ class HOM_View {
                             href="<?php echo esc_url($customer_center_url); ?>"
                             class="hom-help-action hom-help-action-primary"
                         >
-                            مدیریت مسئولین انبار
+                            رفتن به مدیریت پشتیبانی مشتریان
                         </a>
 
                         <a
@@ -6599,14 +7196,7 @@ class HOM_View {
 
 
 
-<div class="hom-help-page-back">
 
-<a href="<?php echo esc_url($help_index_url); ?>"
-class="hom-help-action hom-help-action-secondary">
-← بازگشت به راهنمای پنل
-</a>
-
-</div>
 
 
 </div>
@@ -7986,7 +8576,7 @@ class="hom-help-action hom-help-action-secondary">
 
 
                                     <p>
-                                        سیستم به‌صورت خودکار آرم «صنعت گستران الفت»
+                                        سیستم به‌صورت خودکار آرم «<?php echo esc_html(get_bloginfo('name')); ?>»
                                         را به‌عنوان واترمارک روی نسخه نهایی تصویر
                                         قرار می‌دهد. فایل اصلی تصویر بدون تغییر
                                         باقی می‌ماند و می‌توانید محل و ظاهر واترمارک

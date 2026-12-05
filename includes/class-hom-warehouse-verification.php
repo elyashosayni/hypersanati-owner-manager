@@ -205,6 +205,55 @@ final class HOM_Warehouse_Verification {
 
 
 
+
+    private static $confirmation_context = null;
+
+    public static function is_warehouse_actor($user_id) {
+
+        $user_id = absint($user_id);
+        $user = get_userdata($user_id);
+
+        return $user_id > 0
+            && $user_id === get_current_user_id()
+            && $user instanceof WP_User
+            && in_array(
+                HOM_Capabilities::WAREHOUSE_ROLE,
+                (array) $user->roles,
+                true
+            )
+            && user_can(
+                $user,
+                HOM_Capabilities::CAP_VERIFY_WAREHOUSE
+            )
+            && !user_can(
+                $user,
+                HOM_Capabilities::CAP_ACCESS_PANEL
+            )
+            && !user_can(
+                $user,
+                HOM_Capabilities::CAP_MANAGE_FULFILLMENT
+            )
+            && !user_can($user, 'manage_options');
+    }
+
+    public static function confirmation_items(
+        $order_id,
+        $actor_user_id
+    ) {
+
+        $context = self::$confirmation_context;
+
+        if (
+            !is_array($context)
+            || $context['order_id'] !== absint($order_id)
+            || $context['actor_id'] !== absint($actor_user_id)
+        ) {
+            return [];
+        }
+
+        return $context['items'];
+    }
+
     public static function confirm(
         $order_id,
         $token,
@@ -248,12 +297,7 @@ final class HOM_Warehouse_Verification {
 
 
         if (
-            $actor_user_id < 1 ||
-            !user_can(
-                $actor_user_id,
-                HOM_Capabilities::
-                    CAP_VERIFY_WAREHOUSE
-            )
+            !self::is_warehouse_actor($actor_user_id)
         ) {
 
             return new WP_Error(
@@ -319,36 +363,34 @@ final class HOM_Warehouse_Verification {
          * Use the existing official fulfillment transition.
          * This keeps processing -> hom-ready in one place.
          */
-        $result =
-            HOM_Orders::save_fulfillment(
-                $order->get_id(),
-                HOM_Orders::fulfillment_data(
-                    $order
-                ),
-                'ready',
-                $actor_user_id
-            );
+
+        self::$confirmation_context = [
+            'order_id' => absint($order->get_id()),
+            'actor_id' => absint($actor_user_id),
+            'items' => $checked,
+        ];
+
+        try {
+
+            $result =
+                HOM_Orders::save_fulfillment(
+                    $order->get_id(),
+                    HOM_Orders::fulfillment_data(
+                        $order
+                    ),
+                    'ready',
+                    $actor_user_id
+                );
+
+        } finally {
+            self::$confirmation_context = null;
+        }
+
 
 
         if (is_wp_error($result)) {
             return $result;
         }
-
-
-        $result->update_meta_data(
-            self::VERIFIED_AT_META,
-            current_time('mysql')
-        );
-
-        $result->update_meta_data(
-            self::VERIFIED_BY_META,
-            $actor_user_id
-        );
-
-        $result->update_meta_data(
-            self::VERIFIED_ITEMS_META,
-            $checked
-        );
 
 
         HOM_Order_Audit::record(
@@ -419,10 +461,7 @@ final class HOM_Warehouse_Verification {
 
         if (
             !is_user_logged_in() ||
-            !current_user_can(
-                HOM_Capabilities::
-                    CAP_VERIFY_WAREHOUSE
-            )
+            !self::is_warehouse_actor(get_current_user_id())
         ) {
 
             wp_die(
@@ -713,10 +752,7 @@ final class HOM_Warehouse_Verification {
     public static function render() {
 
         if (
-            !current_user_can(
-                HOM_Capabilities::
-                    CAP_VERIFY_WAREHOUSE
-            )
+            !self::is_warehouse_actor(get_current_user_id())
         ) {
 
             ?>
