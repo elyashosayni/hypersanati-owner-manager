@@ -1,0 +1,947 @@
+.hom-ps {
+    direction: rtl;
+    width: 100%;
+}
+.hom-ps-notice {
+    padding: 14px;
+    border: 1px solid #e5c36b;
+    background: #fff9e9;
+    color: #795600;
+    border-radius: 8px;
+    margin: 16px 0;
+}
+.hom-ps-summary {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 16px;
+    margin: 20px 0;
+}
+.hom-ps-summary > div {
+    padding: 20px;
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+}
+.hom-ps-summary strong {
+    display: block;
+    font-size: 26px;
+    margin-top: 10px;
+}
+.hom-ps-search,
+.hom-ps-operations {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    padding: 16px;
+    margin-bottom: 16px;
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+}
+.hom-ps-search input,
+.hom-ps-operations input,
+.hom-ps-operations select {
+    padding: 10px;
+    border: 1px solid #d1d5db;
+    border-radius: 6px;
+    font: inherit;
+}
+.hom-ps-search input {
+    flex: 1;
+    min-width: 180px;
+}
+.hom-ps-table-wrap {
+    overflow-x: auto;
+}
+.hom-ps-table {
+    width: 100%;
+    min-width: 800px;
+    background: #fff;
+}
+.hom-ps-table th,
+.hom-ps-table td {
+    padding: 12px;
+    border-bottom: 1px solid #e5e7eb;
+}
+.hom-ps-table img {
+    width: 48px;
+    height: 48px;
+    object-fit: contain;
+}
+.hom-ps-pagination {
+    display: flex;
+    gap: 8px;
+    margin: 20px 0;
+}
+.hom-ps-pagination a {
+    padding: 8px 14px;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+}
+.hom-ps-pagination a.is-active {
+    background: #1e293b;
+    color: #fff;
+}
+.hom-ps button:disabled {
+    opacity: .5;
+    cursor: not-allowed;
+}
+
+/* Compact inventory controls */
+.hom-ps-stock-form {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    margin: 4px 0 0;
+    flex-wrap: nowrap;
+}
+
+.hom-ps-stock-form .hom-ps-stock-field {
+    width: 76px;
+    margin: 0;
+    flex-shrink: 0;
+}
+
+.hom-ps-stock-form .hom-field input {
+    width: 100%;
+    height: 32px;
+    min-height: 32px;
+    padding: 3px 6px;
+    font-size: 12px;
+    box-sizing: border-box;
+}
+
+.hom-ps-stock-form .hom-button {
+    height: 32px;
+    min-height: 32px;
+    padding: 4px 10px;
+    font-size: 11px;
+    white-space: nowrap;
+}
+
+/* Inventory feedback */
+.hom-ps .hom-ps-success {
+    background: #f0fdf4;
+    border-color: #86c99b;
+    color: #166534;
+    transition: opacity .4s ease;
+}
+
+.hom-ps .hom-ps-error {
+    background: #fef2f2;
+    border-color: #fca5a5;
+    color: #991b1b;
+}
+
+.hom-ps .hom-ps-notice-hidden {
+    opacity: 0;
+}
+
+
+/* Price control styling */
+
+.hom-ps .hom-ps-operations select {
+    appearance: none;
+    -webkit-appearance: none;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    color: #365675;
+    background-color: #fffdf8;
+    border: 1px solid #b8c9da;
+    border-radius: 10px;
+    min-height: 44px;
+    padding: 10px 14px 10px 36px;
+    cursor: pointer;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23476b8c' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: left 12px center;
+    transition: border-color .2s, box-shadow .2s;
+}
+
+.hom-ps .hom-ps-operations select:hover {
+    border-color: #829cb5;
+}
+
+.hom-ps .hom-ps-operations select:focus {
+    outline: none;
+    border-color: #829cb5;
+    box-shadow: 0 0 0 3px rgba(130, 156, 181,.15);
+}
+
+.hom-ps .hom-ps-operations select option {
+    background: #fffdf8;
+    color: #365675;
+    font-family: inherit;
+}
+
+.hom-ps .hom-ps-operations select option:disabled {
+    color: #aaa;
+}
+
+.hom-ps .hom-ps-price-controls input {
+    min-height: 44px;
+    border: 1px solid #b8c9da;
+    border-radius: 10px;
+    background: #fff;
+    font-family: inherit;
+    font-size: 13px;
+    padding: 8px 12px;
+}
+
+
+/* Inline price preview */
+
+.hom-ps-price-cell {
+    min-width: 135px;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+}
+
+.hom-ps-current-price {
+    transition: color .2s ease;
+}
+
+.hom-ps-price-cell.is-previewing .hom-ps-current-price,
+.hom-ps-price-cell.is-previewing .hom-ps-current-price * {
+    color: #b91c1c !important;
+    text-decoration: line-through;
+    font-size: 12px;
+}
+
+.hom-ps-new-price {
+    color: #15803d;
+    font-size: 15px;
+    font-weight: 800;
+    margin-top: 5px;
+    line-height: 1.8;
+}
+
+.hom-ps-price-difference {
+    color: #15803d;
+    font-size: 11px;
+    margin-top: 2px;
+}
+
+.hom-ps-price-cell [hidden] {
+    display: none !important;
+}
+
+
+/* Price change column */
+
+.hom-ps-change-cell {
+    position: relative;
+    min-width: 120px;
+    text-align: center;
+    vertical-align: middle;
+}
+
+.hom-ps-change-content {
+    position: relative;
+    padding: 8px 8px 8px 24px;
+}
+
+.hom-ps-change-content[hidden],
+.hom-ps-rounding-label[hidden] {
+    display: none !important;
+}
+
+.hom-ps-change-cell .hom-ps-price-difference {
+    font-size: 15px;
+    font-weight: 800;
+    line-height: 1.8;
+}
+
+.hom-ps-rounding-label {
+    font-size: 11px;
+    color: #64748b;
+    margin-top: 4px;
+}
+
+.hom-ps-price-direction {
+    position: absolute;
+    left: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 0;
+    height: 0;
+    border-left: 8px solid transparent;
+    border-right: 8px solid transparent;
+}
+
+.hom-ps-price-direction.is-up {
+    border-bottom: 12px solid #16a34a;
+}
+
+.hom-ps-price-direction.is-down {
+    border-top: 12px solid #dc2626;
+}
+
+.hom-ps-price-cell {
+    vertical-align: middle;
+}
+
+
+/* Automatic price rounding */
+
+.hom-ps-change-cell .hom-ps-price-difference {
+    font-size: 13px;
+    font-weight: 400;
+}
+
+.hom-ps-rounding-label {
+    font-size: 11px;
+    font-weight: 400;
+    color: #64748b;
+    margin-top: 5px;
+    white-space: nowrap;
+}
+
+.hom-ps-rounding-label::before {
+    display: inline-block;
+    font-size: 10px;
+    margin-left: 5px;
+}
+
+.hom-ps-rounding-label.is-round-up::before {
+    content: '▲';
+    color: #16a34a;
+}
+
+.hom-ps-rounding-label.is-round-down::before {
+    content: '▼';
+    color: #dc2626;
+}
+
+
+/* Unified price management cards */
+
+.hom-ps-control-grid {
+    display: grid;
+    grid-template-columns:
+        minmax(0, 1.15fr)
+        minmax(0, 1.25fr)
+        minmax(0, 1.1fr)
+        minmax(0, .8fr)
+        minmax(0, 1fr);
+    gap: 10px;
+    align-items: stretch;
+    margin-bottom: 16px;
+}
+
+.hom-ps-control-grid > .hom-ps-price-controls {
+    display: contents;
+}
+
+.hom-ps-control-grid > .hom-ps-operations,
+.hom-ps-control-grid .hom-ps-control-card {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+    gap: 9px;
+    min-width: 0;
+    margin: 0;
+    padding: 12px;
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+    box-sizing: border-box;
+}
+
+.hom-ps-control-grid > .hom-ps-price-controls {
+    display: contents;
+}
+
+.hom-ps-card-title {
+    font-size: 13px;
+    font-weight: 700;
+    padding-bottom: 9px;
+    border-bottom: 1px solid #e5e7eb;
+}
+
+.hom-ps-control-grid select,
+.hom-ps-control-grid input,
+.hom-ps-control-grid button {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
+}
+
+.hom-ps-control-grid button {
+    white-space: normal;
+    font-size: 12px;
+}
+
+.hom-ps-control-grid #hom-ps-selected-count,
+.hom-ps-usd-current {
+    font-size: 12px;
+    text-align: center;
+}
+
+.hom-ps-control-grid #hom-ps-preview-price {
+    margin-top: auto;
+}
+
+@media (max-width: 1200px) {
+    .hom-ps-control-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 850px) {
+    .hom-ps-control-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 520px) {
+    .hom-ps-control-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+
+/* Compact USD editor */
+
+.hom-ps-usd-editor {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    min-width: 0;
+}
+
+.hom-ps-control-grid .hom-ps-usd-editor input {
+    flex: 1;
+    width: 0;
+    min-width: 0;
+    height: 40px;
+    padding: 6px;
+    text-align: center;
+    font-weight: 700;
+    font-size: 13px;
+    appearance: textfield;
+    -moz-appearance: textfield;
+}
+
+.hom-ps-usd-editor input::-webkit-inner-spin-button,
+.hom-ps-usd-editor input::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+
+.hom-ps-usd-unit {
+    font-size: 11px;
+    white-space: nowrap;
+}
+
+.hom-ps-control-grid .hom-ps-usd-editor button {
+    flex: 0 0 30px;
+    width: 30px;
+    min-height: 32px;
+    height: 32px;
+    padding: 0;
+    border-radius: 6px;
+    font-size: 18px;
+    line-height: 1;
+}
+
+.hom-ps-usd-editor button[hidden] {
+    display: none !important;
+}
+
+.hom-ps-usd-confirm {
+    color: #15803d !important;
+    background: #f0fdf4 !important;
+    border: 1px solid #bbf7d0 !important;
+}
+
+.hom-ps-usd-cancel {
+    color: #b91c1c !important;
+    background: #fef2f2 !important;
+    border: 1px solid #fecaca !important;
+}
+
+.hom-ps-control-grid > .hom-ps-operations,
+.hom-ps-control-grid .hom-ps-control-card {
+    padding: 10px;
+    gap: 7px;
+}
+
+.hom-ps-card-title {
+    padding-bottom: 7px;
+}
+
+
+/* Compact product selection */
+
+.hom-ps-selection-summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    min-height: 32px;
+}
+
+.hom-ps-selection-summary #hom-ps-selected-count {
+    flex: 1;
+    font-size: 12px;
+}
+
+.hom-ps-control-grid #hom-ps-clear-selection {
+    flex: 0 0 30px;
+    width: 30px;
+    height: 30px;
+    min-height: 30px;
+    padding: 0;
+    border-radius: 6px;
+    font-size: 18px;
+    line-height: 1;
+}
+
+.hom-ps-selection-summary button[hidden] {
+    display: none !important;
+}
+
+.hom-ps-table tr.hom-ps-row-selectable {
+    cursor: pointer;
+}
+
+.hom-ps-table tr.hom-ps-row-selectable:hover > td {
+    background-color: #f8faf8;
+}
+
+.hom-ps-table tr.hom-ps-row-selected > td,
+.hom-ps-table tr.hom-ps-row-selected:hover > td {
+    background-color: #edf7ef;
+}
+
+.hom-ps-table tbody td {
+    transition: background-color .15s ease;
+}
+
+.hom-ps-table input.hom-ps-product-select {
+    accent-color: #15803d;
+}
+
+
+/* Animated price settlement */
+
+.hom-ps-price-cell,
+.hom-ps-change-content {
+    transition: opacity .18s ease, transform .18s ease;
+}
+
+.hom-ps-settling .hom-ps-price-cell,
+.hom-ps-settling .hom-ps-change-content {
+    opacity: 0;
+    transform: translateY(-4px);
+}
+
+.hom-ps-settled > td {
+    animation: hom-price-saved-flash .65s ease;
+}
+
+@keyframes hom-price-saved-flash {
+    0% {
+        background-color: #b7ebc6;
+    }
+    100% {
+        background-color: transparent;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .hom-ps-price-cell,
+    .hom-ps-change-content {
+        transition: none;
+    }
+
+    .hom-ps-settled > td {
+        animation: none;
+    }
+}
+
+
+/* Historical price restore mode */
+
+.hom-restore-mode {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.hom-restore-mode-option {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 16px;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    background: #fff;
+    cursor: pointer;
+    transition: border-color .15s, background-color .15s;
+}
+
+.hom-restore-mode-option:has(input:checked) {
+    border-color: var(--hom-site-primary, #166534);
+    background: #f8fafc;
+}
+
+.hom-restore-mode-option input {
+    flex-shrink: 0;
+    width: 18px;
+    height: 18px;
+    margin: 4px 0 0;
+    accent-color: var(--hom-site-primary, #166534);
+}
+
+.hom-restore-mode-option strong {
+    display: block;
+    font-size: 14px;
+}
+
+.hom-restore-mode-option small {
+    display: block;
+    margin-top: 5px;
+    color: #64748b;
+    font-size: 12px;
+    line-height: 1.9;
+}
+
+.hom-restore-mode-notice {
+    padding: 12px !important;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    background: #f8fafc;
+    color: #475569;
+    font-size: 12px;
+}
+
+@media (max-width: 600px) {
+    .hom-restore-mode-option {
+        padding: 12px;
+    }
+}
+
+
+/* Historical price restore preview */
+
+.hom-restore-preview {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    min-width: 0;
+}
+
+.hom-restore-preview-source {
+    color: #64748b;
+    font-size: 13px;
+}
+
+.hom-restore-preview-grid {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 10px;
+}
+
+.hom-restore-preview-stat {
+    min-width: 0;
+    padding: 12px;
+    border: 1px solid #e8ebef;
+    border-radius: 12px;
+    background: #f8fafc;
+}
+
+.hom-restore-preview-stat span {
+    display: block;
+    font-size: 11px;
+    color: #64748b;
+}
+
+.hom-restore-preview-stat strong {
+    display: block;
+    margin-top: 5px;
+    font-size: 19px;
+}
+
+.hom-restore-preview-stat[data-field="increase"] strong,
+.hom-restore-preview-table tr[data-direction="up"]
+.hom-restore-target-price {
+    color: #166534;
+}
+
+.hom-restore-preview-stat[data-field="decrease"] strong,
+.hom-restore-preview-stat[data-field="invalid"] strong,
+.hom-restore-preview-table tr[data-direction="down"]
+.hom-restore-target-price {
+    color: #b91c1c;
+}
+
+.hom-restore-preview h3 {
+    margin: 8px 0 0;
+    font-size: 15px;
+}
+
+.hom-restore-preview-table td small {
+    display: block;
+    margin-top: 5px;
+    color: #64748b;
+    font-size: 11px;
+}
+
+.hom-restore-target-price {
+    font-weight: 700;
+}
+
+.hom-restore-preview-notice {
+    padding: 12px !important;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    background: #f8fafc;
+    color: #475569;
+    font-size: 12px;
+}
+
+.hom-restore-preview-errors {
+    padding: 14px;
+    border: 1px solid #fecaca;
+    border-radius: 10px;
+    background: #fef2f2;
+    color: #991b1b;
+}
+
+@media (max-width: 600px) {
+    .hom-restore-preview-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .hom-restore-preview-stat {
+        padding: 10px;
+    }
+}
+
+
+/* Historical price restore manager confirmation */
+
+.hom-restore-signature {
+    padding: 18px;
+    border: 1px solid #cbd5e1;
+    border-radius: 12px;
+    background: #f8fafc;
+}
+
+.hom-restore-signature h3 {
+    margin: 0 0 12px;
+    font-size: 14px;
+}
+
+.hom-restore-signature-label {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    cursor: pointer;
+    line-height: 2;
+    font-size: 13px;
+}
+
+.hom-restore-signature-label input {
+    flex-shrink: 0;
+    width: 18px;
+    height: 18px;
+    margin: 5px 0 0;
+    accent-color: var(--hom-site-primary, #166534);
+}
+
+.hom-restore-signature > small {
+    display: block;
+    margin-top: 12px;
+    color: #64748b;
+    font-size: 11px;
+    line-height: 1.9;
+}
+
+@media (max-width: 600px) {
+    .hom-restore-signature {
+        padding: 12px;
+    }
+}
+
+
+/* Historical price restore execution report */
+
+.hom-restore-result-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 16px;
+}
+
+.hom-restore-result-item {
+    padding: 14px;
+    border: 1px solid #fed7aa;
+    border-radius: 12px;
+    background: #fff7ed;
+}
+
+.hom-restore-result-item > strong {
+    display: block;
+    font-size: 13px;
+}
+
+.hom-restore-result-prices {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin-top: 8px;
+}
+
+.hom-restore-result-item > small {
+    display: block;
+    margin-top: 8px;
+    color: #9a3412;
+    line-height: 1.9;
+}
+
+.hom-restore-result-success {
+    margin-bottom: 14px !important;
+    padding: 14px !important;
+    border: 1px solid #bbf7d0;
+    border-radius: 10px;
+    background: #f0fdf4;
+    color: #166534;
+}
+
+@media (max-width: 600px) {
+    .hom-restore-result-prices {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 4px;
+    }
+}
+
+
+/* Restore report metadata */
+
+.hom-restore-result-item > .hom-restore-result-identity {
+    color: #64748b;
+    font-size: 11px;
+    overflow-wrap: anywhere;
+}
+
+.hom-restore-result-conflict {
+    grid-column: 1 / -1;
+    color: #b91c1c;
+    font-weight: 600;
+}
+
+.hom-restore-result-unavailable {
+    grid-column: 1 / -1;
+    color: #64748b;
+    font-size: 11px;
+}
+
+
+/* Active price execution recovery */
+
+
+/* Historical restore confirmation layout */
+
+.hom-restore-confirm-dialog .hom-confirm-body {
+    min-height: 0;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(100,116,139,.45) transparent;
+}
+
+.hom-restore-confirm-dialog .hom-confirm-body::-webkit-scrollbar {
+    width: 6px;
+}
+
+.hom-restore-confirm-dialog .hom-confirm-body::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.hom-restore-confirm-dialog .hom-confirm-body::-webkit-scrollbar-thumb {
+    background: rgba(100,116,139,.40);
+    border-radius: 999px;
+}
+
+.hom-restore-confirm-dialog .hom-confirm-body::-webkit-scrollbar-thumb:hover {
+    background: rgba(100,116,139,.65);
+}
+
+.hom-restore-confirm-dialog .hom-confirm-footer {
+    display: flex;
+    flex-wrap: wrap;
+    flex-shrink: 0;
+    gap: 10px;
+    background: #fff;
+    box-shadow: 0 -4px 18px rgba(15,23,42,.04);
+}
+
+.hom-restore-confirm-dialog .hom-restore-signature {
+    box-sizing: border-box;
+    flex: 0 0 100%;
+    width: 100%;
+    min-width: 0;
+    padding: 14px 16px;
+    margin: 0 0 4px;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    background: #f8fafc;
+}
+
+.hom-restore-confirm-dialog .hom-restore-signature h3 {
+    margin: 0 0 8px;
+    font-size: 13px;
+}
+
+.hom-restore-confirm-dialog .hom-restore-signature-label {
+    font-size: 12px;
+    line-height: 1.9;
+}
+
+.hom-restore-confirm-dialog .hom-restore-signature > small {
+    margin-top: 6px;
+    font-size: 11px;
+}
+
+.hom-restore-confirm-dialog .hom-confirm-footer .hom-button-primary:disabled {
+    background: #e5e7eb !important;
+    border-color: #e5e7eb !important;
+    color: #94a3b8 !important;
+    opacity: 1 !important;
+    box-shadow: none !important;
+    cursor: not-allowed !important;
+}
+
+.hom-restore-confirm-dialog .hom-confirm-body > .hom-restore-preview {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+@media (max-width: 600px) {
+    .hom-restore-confirm-dialog .hom-confirm-footer {
+        padding: 10px 12px;
+        gap: 8px;
+    }
+
+    .hom-restore-confirm-dialog .hom-restore-signature {
+        padding: 10px;
+    }
+
+    .hom-restore-confirm-dialog .hom-restore-signature-label {
+        font-size: 11px;
+    }
+
+    .hom-restore-confirm-dialog .hom-confirm-footer > button {
+        flex: 1 1 0;
+        min-width: 0;
+    }
+}

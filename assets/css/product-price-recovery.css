@@ -1,0 +1,130 @@
+/* Shared unfinished price execution card */
+
+.hom-price-recovery[hidden] {
+    display: none !important;
+}
+
+.hom-price-recovery {
+    direction: rtl;
+    box-sizing: border-box;
+    margin: 0 0 20px;
+    padding: 20px;
+    border: 1px solid #e5e7eb;
+    border-inline-start: 4px solid
+        var(--hom-site-primary, #476b8c);
+    border-radius: 12px;
+    background: #fff;
+    color: #1f2937;
+}
+
+.hom-price-recovery[data-state="blocked"],
+.hom-price-recovery[data-state="error"] {
+    border-inline-start-color: #d97706;
+}
+
+.hom-price-recovery-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 8px;
+}
+
+.hom-price-recovery-heading h3 {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 800;
+}
+
+.hom-price-recovery-meta {
+    color: #64748b;
+    font-size: 12px;
+}
+
+.hom-price-recovery-message {
+    margin: 8px 0 16px;
+    color: #64748b;
+    font-size: 13px;
+    line-height: 1.9;
+}
+
+.hom-price-recovery-stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    margin: 16px 0;
+}
+
+.hom-price-recovery-stat {
+    padding: 12px;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    background: #f8fafc;
+}
+
+.hom-price-recovery-stat span {
+    display: block;
+    font-size: 11px;
+    color: #64748b;
+}
+
+.hom-price-recovery-stat strong {
+    display: block;
+    margin-top: 6px;
+    font-size: 20px;
+    font-variant-numeric: tabular-nums;
+}
+
+.hom-price-recovery-stat[data-field="processed_count"] strong {
+    color: #166534;
+}
+
+.hom-price-recovery-progress {
+    margin: 16px 0;
+}
+
+.hom-price-recovery-progress-label {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 8px;
+    font-size: 12px;
+}
+
+.hom-price-recovery-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    margin-top: 16px;
+}
+
+.hom-price-recovery-actions button:disabled {
+    opacity: .5;
+    cursor: not-allowed;
+}
+
+@media (max-width: 600px) {
+    .hom-price-recovery {
+        padding: 14px;
+    }
+
+    .hom-price-recovery-stats {
+        gap: 6px;
+    }
+
+    .hom-price-recovery-stat {
+        padding: 8px;
+    }
+
+    .hom-price-recovery-stat strong {
+        font-size: 17px;
+    }
+
+    .hom-price-recovery-actions .hom-button {
+        width: 100%;
+        justify-content: center;
+    }
+}

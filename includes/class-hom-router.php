@@ -100,6 +100,13 @@ class HOM_Router {
 
         $post_actions = [
 
+            'hom_save_product_stock' =>
+                [
+                    HOM_Product_Price_Stock_Actions::class,
+                    'handle_save_stock',
+                ],
+
+
             'hom_save_preinvoice_prices' =>
                 [
                     HOM_Orders::class,

@@ -30,6 +30,8 @@ class HOM_Activator {
             );
         }
 
+        HOM_Price_Stock_Schema::maybe_install();
+
         HOM_Capabilities::sync_roles();
 
         HOM_Router::register_rewrite_rule();

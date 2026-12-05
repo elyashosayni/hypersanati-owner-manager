@@ -197,6 +197,8 @@ class HOM_View {
 
         </style>
 
+<?php HOM_Shared_UI::render_assets(); ?>
+
 </head>
 
 <body class="hom-page">
@@ -622,6 +624,8 @@ class HOM_View {
 
         $allowed = [
             'dashboard',
+            'product-price-stock',
+            'product-price-stock-history',
             'products',
             'product-images',
             'orders',
@@ -631,6 +635,7 @@ class HOM_View {
             'help',
             'help-customers',
             'help-product-images',
+            'help-product-price-stock',
             'help-warehouse-staff',
             'help-customer-center',
             'customer-center',
@@ -791,6 +796,22 @@ class HOM_View {
                     مدیریت تصاویر محصولات
                 </span>
             </a>
+
+            <?php if (HOM_Product_Price_Stock_View::can_view()) : ?>
+            <a href="<?php echo esc_url(add_query_arg(
+                'view',
+                'product-price-stock',
+                HOM_Router::panel_url()
+            )); ?>"
+               class="hom-nav-item <?php
+                   echo in_array($current_view, ['product-price-stock', 'product-price-stock-history'], true)
+                       ? 'is-active' : '';
+               ?>">
+                <span class="hom-nav-icon" aria-hidden="true">↕</span>
+                <span>مدیریت قیمت و موجودی</span>
+            </a>
+            <?php endif; ?>
+
 
 
             <a
@@ -954,6 +975,7 @@ class HOM_View {
                         'help',
                         'help-customers',
                         'help-product-images',
+                        'help-product-price-stock',
                         'help-warehouse-staff',
                     ],
                     true
@@ -1204,6 +1226,18 @@ class HOM_View {
             ) {
 
                 self::render_help_customer_center_content();
+
+            } elseif ('help-product-price-stock' === $current_view) {
+
+                HOM_Product_Price_Stock_Help::render();
+
+            } elseif ('product-price-stock-history' === $current_view) {
+
+                HOM_Price_Stock_History_View::render();
+
+            } elseif ('product-price-stock' === $current_view) {
+
+                HOM_Product_Price_Stock_View::render();
 
             } elseif ('product-images' === $current_view) {
 
@@ -3545,7 +3579,7 @@ class HOM_View {
 
         <div class="hom-help-page">
 
-            <section class="hom-help-hero">
+            <section class="hom-help-hero hom-help-hero-standard">
 
                 <div class="hom-help-hero__icon">
                     ?
@@ -3582,7 +3616,7 @@ class HOM_View {
                         $customer_help_url
                     );
                     ?>"
-                    class="hom-help-branch-card is-primary"
+                    class="hom-help-branch-card"
                 >
 
                     <span class="hom-help-branch-card__icon">
@@ -3730,6 +3764,47 @@ class HOM_View {
                 </a>
 
 
+
+                <?php if (HOM_Product_Price_Stock_View::can_view()) : ?>
+
+                <a
+                    href="<?php echo esc_url(add_query_arg(
+                        'view',
+                        'help-product-price-stock',
+                        HOM_Router::panel_url()
+                    )); ?>"
+                    class="hom-help-branch-card"
+                >
+
+                    <span class="hom-help-branch-card__icon">
+                        💰
+                    </span>
+
+                    <div>
+
+                        <span class="hom-help-kicker">
+                            قیمت‌گذاری و موجودی
+                        </span>
+
+                        <h2>
+                            راهنمای مدیریت قیمت و موجودی
+                        </h2>
+
+                        <p>
+                            جستجوی محصولات فروش آنلاین، تغییر قیمت،
+                            مدیریت موجودی و عملیات گروهی.
+                        </p>
+
+                    </div>
+
+                    <span class="hom-help-branch-card__arrow">
+                        ←
+                    </span>
+
+                </a>
+
+                <?php endif; ?>
+
             </section>
 
         </div>
@@ -3762,44 +3837,43 @@ class HOM_View {
         <div class="hom-help-page hom-customer-help-page">
 
 
-            <section class="hom-help-hero">
+            <section class="hom-help-hero hom-help-hero-standard">
 
-                <div>
+                <div class="hom-help-hero__icon" aria-hidden="true">
+                    👥
+                </div>
 
-                    <span class="hom-help-hero__eyebrow">
+                <div class="hom-help-hero__content">
+
+                    <span class="hom-help-kicker">
                         راهنمای کار روزانه واحد فروش
                     </span>
 
-                    <h1>
-                        راهنمای مدیریت سفارش‌ها
-                    </h1>
+                    <h1>راهنمای مدیریت سفارش‌ها</h1>
 
-                    <p>
-                        این بخش برای مدیریت پرونده مشتری از زمان
+                    <p>این بخش برای مدیریت پرونده مشتری از زمان
                         ثبت پیش‌فاکتور تا قیمت‌گذاری، پرداخت،
                         آماده‌سازی، ارسال و تحویل طراحی شده است.
                         لازم نیست همه قسمت‌های صفحه را همیشه باز کنید؛
-                        فقط بخشی را باز کنید که برای اقدام فعلی شما لازم است.
-                    </p>
+                        فقط بخشی را باز کنید که برای اقدام فعلی شما لازم است.</p>
 
-                </div>
+                    <div class="hom-help-hero__actions">
 
+                        <a
+                            href="<?php echo esc_url($orders_url); ?>"
+                            class="hom-help-action hom-help-action-primary"
+                        >
+                            رفتن به مدیریت سفارش‌ها
+                        </a>
 
-                <div class="hom-help-hero__actions">
+                        <a
+                            href="<?php echo esc_url($help_index_url); ?>"
+                            class="hom-help-action hom-help-action-secondary"
+                        >
+                            ← بازگشت به راهنمای پنل
+                        </a>
 
-                    <a
-                        href="<?php echo esc_url($orders_url); ?>"
-                        class="hom-help-action hom-help-action-primary"
-                    >
-                        رفتن به مدیریت مشتریان
-                    </a>
-
-                    <a
-                        href="<?php echo esc_url($help_index_url); ?>"
-                        class="hom-help-action hom-help-action-secondary"
-                    >
-                        ← بازگشت به راهنمای پنل
-                    </a>
+                    </div>
 
                 </div>
 
@@ -5152,17 +5226,7 @@ class HOM_View {
             ?>
 
 
-            <div class="hom-help-page-back">
 
-                <a
-                    href="<?php echo esc_url($help_index_url); ?>"
-                    class="hom-help-action hom-help-action-secondary"
-                >
-                    <span aria-hidden="true">←</span>
-                    بازگشت به راهنمای پنل
-                </a>
-
-            </div>
 
 
         </div>
@@ -5193,9 +5257,9 @@ class HOM_View {
 
         <div class="hom-help-page">
 
-            <section class="hom-help-hero">
+            <section class="hom-help-hero hom-help-hero-standard">
 
-                <div class="hom-help-hero__icon">
+                <div class="hom-help-hero__icon" aria-hidden="true">
                     🖼️
                 </div>
 
@@ -5205,37 +5269,37 @@ class HOM_View {
                         راهنمای مدیریت تصاویر محصولات
                     </span>
 
-                    <h1>
-                        راهنمای کامل مدیریت تصاویر محصولات
-                    </h1>
+                    <h1>راهنمای کامل مدیریت تصاویر محصولات</h1>
 
-                    <p>
-                        در این صفحه روش پیدا کردن محصول صحیح،
+                    <p>در این صفحه روش پیدا کردن محصول صحیح،
                         کنترل کدهای فنی، انتخاب تصویر اصلی،
                         مدیریت گالری، کار با ویرایشگر، واترمارک،
-                        آپلود و ذخیره نهایی تصاویر توضیح داده شده است.
-                    </p>
+                        آپلود و ذخیره نهایی تصاویر توضیح داده شده است.</p>
+
+                    <div class="hom-help-hero__actions">
+
+                        <a
+                            href="<?php echo esc_url($products_url); ?>"
+                            class="hom-help-action hom-help-action-primary"
+                        >
+                            رفتن به مدیریت تصاویر محصولات
+                        </a>
+
+                        <a
+                            href="<?php echo esc_url($help_index_url); ?>"
+                            class="hom-help-action hom-help-action-secondary"
+                        >
+                            ← بازگشت به راهنمای پنل
+                        </a>
+
+                    </div>
 
                 </div>
 
             </section>
 
 
-            <div class="hom-help-page-back">
 
-                <a
-                    href="<?php
-                    echo esc_url(
-                        $help_index_url
-                    );
-                    ?>"
-                    class="hom-help-action hom-help-action-secondary"
-                >
-                    <span aria-hidden="true">←</span>
-                    بازگشت به راهنمای پنل
-                </a>
-
-            </div>
 
 
             <section
@@ -5579,9 +5643,9 @@ class HOM_View {
 
         <div class="hom-help-page hom-warehouse-help-page">
 
-            <section class="hom-help-hero">
+            <section class="hom-help-hero hom-help-hero-standard">
 
-                <div class="hom-help-hero__icon">
+                <div class="hom-help-hero__icon" aria-hidden="true">
                     📦
                 </div>
 
@@ -5591,16 +5655,12 @@ class HOM_View {
                         راهنمای انبار و کنترل نهایی
                     </span>
 
-                    <h1>
-                        راهنمای مسئولین تأیید انبار
-                    </h1>
+                    <h1>راهنمای مسئولین تأیید انبار</h1>
 
-                    <p>
-                        این بخش نحوه تعریف مسئول انبار،
+                    <p>این بخش نحوه تعریف مسئول انبار،
                         جداسازی حساب او از مدیر فروشگاه،
                         ورود از QR، کنترل تمام اقلام سفارش
-                        و ثبت تأیید نهایی انبار را توضیح می‌دهد.
-                    </p>
+                        و ثبت تأیید نهایی انبار را توضیح می‌دهد.</p>
 
                     <div class="hom-help-hero__actions">
 
@@ -5608,7 +5668,7 @@ class HOM_View {
                             href="<?php echo esc_url($staff_url); ?>"
                             class="hom-help-action hom-help-action-primary"
                         >
-                            مدیریت مسئولین انبار
+                            رفتن به مدیریت مسئولین انبار
                         </a>
 
                         <a
@@ -6305,17 +6365,7 @@ class HOM_View {
             </section>
 
 
-            <div class="hom-help-page-back">
 
-                <a
-                    href="<?php echo esc_url($help_index_url); ?>"
-                    class="hom-help-action hom-help-action-secondary"
-                >
-                    <span aria-hidden="true">←</span>
-                    بازگشت به راهنمای پنل
-                </a>
-
-            </div>
 
         </div>
 
@@ -6348,10 +6398,10 @@ class HOM_View {
 <div class="hom-help-page hom-customer-center-help-page">
 
 
-<section class="hom-help-hero">
+<section class="hom-help-hero hom-help-hero-standard">
 
-                <div class="hom-help-hero__icon">
-                    📦
+                <div class="hom-help-hero__icon" aria-hidden="true">
+                    💬
                 </div>
 
                 <div class="hom-help-hero__content">
@@ -6360,15 +6410,11 @@ class HOM_View {
                         راهنمای کار روزانه واحد پشتیبانی و کنترل نهایی
                     </span>
 
-                    <h1>
-                        راهنمای پشتیبانی مشتریان
-                    </h1>
+                    <h1>راهنمای پشتیبانی مشتریان</h1>
 
-                    <p>
-مدیریت نقد و نظرات مشتریان، پرسش‌های محصولات،
+                    <p>مدیریت نقد و نظرات مشتریان، پرسش‌های محصولات،
 پاسخ‌گویی کاربران و کنترل نمایش محتوای ثبت‌شده
-در فروشگاه از این بخش انجام می‌شود.
-</p>
+در فروشگاه از این بخش انجام می‌شود.</p>
 
                     <div class="hom-help-hero__actions">
 
@@ -6376,7 +6422,7 @@ class HOM_View {
                             href="<?php echo esc_url($customer_center_url); ?>"
                             class="hom-help-action hom-help-action-primary"
                         >
-                            مدیریت مسئولین انبار
+                            رفتن به مدیریت پشتیبانی مشتریان
                         </a>
 
                         <a
@@ -6599,14 +6645,7 @@ class HOM_View {
 
 
 
-<div class="hom-help-page-back">
 
-<a href="<?php echo esc_url($help_index_url); ?>"
-class="hom-help-action hom-help-action-secondary">
-← بازگشت به راهنمای پنل
-</a>
-
-</div>
 
 
 </div>

@@ -33,6 +33,14 @@ final class HOM_Plugin {
 
         $this->booted = true;
 
+        try {
+            HOM_Price_Stock_Schema::maybe_install();
+        } catch (Throwable $e) {
+            error_log(
+                'HOM price history schema: ' . $e->getMessage()
+            );
+        }
+
         HOM_Capabilities::maybe_sync();
 
         HOM_Router::register();

@@ -37,7 +37,7 @@ class HOM_Capabilities {
 
 
     public const ROLE_VERSION =
-        '6';
+        '7';
 
 
     public const CAP_ACCESS_PANEL =
@@ -67,9 +67,8 @@ class HOM_Capabilities {
 
 
     /*
-     * Reserved capabilities for future modules.
-     * They are intentionally NOT granted to the
-     * shop-owner role yet.
+     * Product management capabilities.
+     * Product content management remains reserved.
      */
     public const CAP_MANAGE_PRODUCT_PRICES =
         'hom_manage_product_prices';
@@ -92,6 +91,10 @@ class HOM_Capabilities {
             self::CAP_VIEW_PRODUCTS => true,
 
             self::CAP_MANAGE_PRODUCT_IMAGES => true,
+
+            self::CAP_MANAGE_PRODUCT_PRICES => true,
+
+            self::CAP_MANAGE_PRODUCT_STOCK => true,
 
             self::CAP_VIEW_ORDERS => true,
 
@@ -210,9 +213,7 @@ class HOM_Capabilities {
          */
         foreach (
             [
-                self::CAP_MANAGE_PRODUCT_PRICES,
                 self::CAP_MANAGE_PRODUCT_CONTENT,
-                self::CAP_MANAGE_PRODUCT_STOCK,
             ]
             as $capability
         ) {
