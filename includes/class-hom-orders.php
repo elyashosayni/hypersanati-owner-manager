@@ -168,82 +168,86 @@ final class HOM_Orders {
     }
 
 
-    public static function summary_counts() {
+    public static function lifecycle_meta_query($state = 'active') {
 
-        $statuses = [
-            'preinvoice-review',
-            'preinv-approved',
-            'pending',
-            'on-hold',
-            'processing',
-            'hom-ready',
-            'hom-shipped',
-            'completed',
+        $key = HOM_Order_Lifecycle::META_STATE;
+
+        if (in_array($state, ['archived', 'trashed'], true)) {
+            return [
+                [
+                    'key' => $key,
+                    'value' => $state,
+                    'compare' => '=',
+                ],
+            ];
+        }
+
+        return [
+            'relation' => 'OR',
+            [
+                'key' => $key,
+                'compare' => 'NOT EXISTS',
+            ],
+            [
+                'key' => $key,
+                'value' => ['archived', 'trashed'],
+                'compare' => 'NOT IN',
+            ],
         ];
+    }
 
+    private static function count_orders_by_state($statuses, $state) {
+
+        $result = wc_get_orders([
+            'type' => 'shop_order',
+            'status' => $statuses,
+            'limit' => 1,
+            'paginate' => true,
+            'return' => 'ids',
+            'meta_query' => self::lifecycle_meta_query($state),
+        ]);
+
+        return absint($result->total ?? 0);
+    }
+
+    public static function summary_counts() {
 
         $counts = [
             'all' => 0,
+            'archived' => 0,
+            'trashed' => 0,
         ];
 
-
-        if (
-            !function_exists(
-                'wc_get_order_statuses'
-            )
-        ) {
+        if (!function_exists('wc_get_order_statuses')) {
             return $counts;
         }
 
+        $statuses = array_values(
+            array_diff(
+                array_keys(wc_get_order_statuses()),
+                ['wc-checkout-draft']
+            )
+        );
 
-        foreach (
-            wc_get_order_statuses()
-            as $key => $label
-        ) {
+        foreach ($statuses as $status) {
 
-            unset($label);
+            $key = substr($status, 3);
 
-            $status =
-                str_replace(
-                    'wc-',
-                    '',
-                    $key
-                );
+            $counts[$key] = self::count_orders_by_state(
+                [$status],
+                'active'
+            );
 
-
-            if (
-                function_exists(
-                    'wc_orders_count'
-                )
-            ) {
-
-                $counts['all'] +=
-                    absint(
-                        wc_orders_count(
-                            $status
-                        )
-                    );
-            }
+            $counts['all'] += $counts[$key];
         }
 
+        foreach (['archived', 'trashed'] as $state) {
 
-        foreach (
-            $statuses
-            as $status
-        ) {
-
-            $counts[$status] =
-                function_exists(
-                    'wc_orders_count'
-                )
-                    ? absint(
-                        wc_orders_count(
-                            $status
-                        )
-                    )
-                    : 0;
+            $counts[$state] = self::count_orders_by_state(
+                $statuses,
+                $state
+            );
         }
-
 
         return $counts;
     }
@@ -273,7 +277,33 @@ final class HOM_Orders {
             );
 
 
+        $visible_statuses = array_values(
+            array_diff(
+                array_keys(wc_get_order_statuses()),
+                ['wc-checkout-draft']
+            )
+        );
+
+        if (
+            '' !== $status &&
+            'all' !== $status &&
+            !in_array($status, ['archived', 'trashed'], true) &&
+            !in_array('wc-' . $status, $visible_statuses, true)
+        ) {
+            $status = 'all';
+        }
+
+        $lifecycle_state = in_array(
+            $status,
+            ['archived', 'trashed'],
+            true
+        ) ? $status : 'active';
+
         $args = [
+            'type' => 'shop_order',
+            'status' => $visible_statuses,
+            'meta_query' => self::lifecycle_meta_query($lifecycle_state),
+
 
             'limit' =>
                 self::PER_PAGE,
@@ -464,15 +494,29 @@ final class HOM_Orders {
 
 
                 if (
-                    !($candidate instanceof WC_Order)
+                    !($candidate instanceof WC_Order) ||
+                    'shop_order' !== $candidate->get_type() ||
+                    !in_array(
+                        'wc-' . $candidate->get_status(),
+                        $visible_statuses,
+                        true
+                    )
                 ) {
                     continue;
                 }
 
 
                 if (
+                    HOM_Order_Lifecycle::state($candidate)
+                    !== $lifecycle_state
+                ) {
+                    continue;
+                }
+
+                if (
                     '' !== $status &&
                     'all' !== $status &&
+                    'active' === $lifecycle_state &&
                     $candidate->get_status() !==
                         $status
                 ) {
@@ -635,6 +679,22 @@ final class HOM_Orders {
                     self::PER_PAGE
                 );
 
+
+            if (empty($matched_ids)) {
+                return [
+                    'status' => $status,
+                    'search' => $search,
+                    'page' => $page,
+                    'total' => $search_total_override,
+                    'total_pages' => max(
+                        1,
+                        (int) ceil(
+                            $search_total_override / self::PER_PAGE
+                        )
+                    ),
+                    'items' => [],
+                ];
+            }
 
             $args['include'] =
                 $matched_ids;
@@ -842,6 +902,9 @@ final class HOM_Orders {
                 'id' =>
                     $order->get_id(),
 
+                'lifecycle_state' =>
+                    HOM_Order_Lifecycle::state($order),
+
                 'number' =>
                     $order->get_order_number(),
 
@@ -1012,6 +1075,7 @@ final class HOM_Orders {
 
         return
             $order instanceof WC_Order &&
+            'active' === HOM_Order_Lifecycle::state($order) &&
             'yes' ===
                 $order->get_meta(
                     '_hsb_is_preinvoice',
@@ -1084,6 +1148,7 @@ final class HOM_Orders {
 
         return
             $order instanceof WC_Order &&
+            'active' === HOM_Order_Lifecycle::state($order) &&
             'yes' ===
                 $order->get_meta(
                     '_hsb_is_preinvoice',
@@ -2753,6 +2818,71 @@ final class HOM_Orders {
             );
 
 
+
+        if ('active' !== HOM_Order_Lifecycle::state($order)) {
+            return new WP_Error(
+                'inactive_order',
+                'ابتدا پرونده را به فهرست فعال بازگردانید.'
+            );
+        }
+
+        $warehouse_items = [];
+
+        if ('ready' === $transition) {
+
+            $warehouse_items =
+                HOM_Warehouse_Verification::confirmation_items(
+                    $order->get_id(),
+                    $actor_user_id
+                );
+
+            $expected_items = array_map(
+                'absint',
+                array_keys($order->get_items('line_item'))
+            );
+
+            sort($expected_items);
+            sort($warehouse_items);
+
+            if (
+                !HOM_Warehouse_Verification::is_warehouse_actor(
+                    $actor_user_id
+                )
+                || !$warehouse_items
+                || $warehouse_items !== $expected_items
+            ) {
+                return new WP_Error(
+                    'warehouse_confirmation_required',
+                    'فقط انباردار پس از کنترل تمام اقلام می‌تواند سفارش را آماده ارسال کند.'
+                );
+            }
+
+        } elseif (
+            !$actor_user_id
+            || $actor_user_id !== get_current_user_id()
+            || !current_user_can(
+                HOM_Capabilities::CAP_MANAGE_FULFILLMENT
+            )
+        ) {
+            return new WP_Error(
+                'fulfillment_forbidden',
+                'دسترسی به عملیات ارسال مجاز نیست.'
+            );
+        }
+
+        if (
+            in_array($transition, ['shipped', 'delivered'], true)
+            && (
+                !$order->get_meta('_hom_warehouse_verified_at', true)
+                || !$order->get_meta('_hom_warehouse_verified_by', true)
+            )
+        ) {
+            return new WP_Error(
+                'warehouse_not_verified',
+                'ابتدا کنترل نهایی انبار باید ثبت شود.'
+            );
+        }
+
         $correction_reason =
             sanitize_textarea_field(
                 (string)
@@ -3166,6 +3296,23 @@ final class HOM_Orders {
         if ('ready' === $transition) {
 
             $order->update_meta_data(
+                '_hom_warehouse_verified_at',
+                current_time('mysql')
+            );
+
+            $order->update_meta_data(
+                '_hom_warehouse_verified_by',
+                $actor_user_id
+            );
+
+            $order->update_meta_data(
+                '_hom_warehouse_verified_items',
+                $warehouse_items
+            );
+
+
+
+            $order->update_meta_data(
                 '_hom_ready_at',
                 current_time('mysql')
             );
@@ -3321,6 +3468,15 @@ final class HOM_Orders {
             $transition = 'save';
         }
 
+
+
+        if ('ready' === $transition) {
+            wp_die(
+                'تأیید نهایی فقط از طریق حساب اختصاصی انباردار امکان‌پذیر است.',
+                '',
+                ['response' => 403]
+            );
+        }
 
         $result =
             self::save_fulfillment(

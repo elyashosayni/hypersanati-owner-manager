@@ -236,6 +236,21 @@
             if (options.readOnly === true) {
                 dialog.classList.add('hom-details-dialog');
             }
+
+            if (
+                options.readOnly === true &&
+                options.content instanceof HTMLElement &&
+                options.content.classList.contains('hom-order-stage-popup')
+            ) {
+                dialog.classList.add('hom-stage-guide-dialog');
+
+                ['red', 'orange', 'green', 'neutral'].forEach(function (color) {
+                    if (options.content.classList.contains('hom-guide-' + color)) {
+                        dialog.classList.add('hom-guide-' + color);
+                    }
+                });
+            }
+
             dialog.dir = 'rtl';
 
             const heading = document.createElement('h2');

@@ -44,6 +44,281 @@ final class HOM_Warehouse_Staff_View {
     }
 
 
+    private static function render_directory() {
+
+        $profiles = HOM_Staff_Directory::users();
+        $roles = HOM_Staff_Directory::responsibilities();
+        $events = HOM_Staff_Directory::notification_events();
+
+        $notice = sanitize_key(
+            wp_unslash($_GET['notice'] ?? '')
+        );
+
+        $errors = [
+            'administrator_protected' => 'تنظیمات مدیر کل قابل تغییر نیست.',
+            'invalid_mobile' => 'شماره همراه معتبر نیست.',
+            'duplicate_mobile' => 'این شماره برای شخص دیگری ثبت شده است.',
+            'responsibility_required' => 'حداقل یک مسئولیت انتخاب کنید.',
+            'invalid_responsibility' => 'مسئولیت انتخاب‌شده مجاز نیست.',
+            'invalid_events' => 'رویدادهای انتخاب‌شده معتبر نیستند.',
+            'staff_busy' => 'لطفاً دوباره تلاش کنید.',
+        ];
+
+        ?>
+
+        <section class="hom-staff-directory">
+
+            <div class="hom-staff-directory-heading">
+                <h2>مدیریت کارکنان و اطلاع‌رسانی</h2>
+                <p>
+                    مسئولیت‌ها، شماره همراه و پیامک‌های دریافتی
+                    هر شخص را از این بخش تنظیم کنید.
+                </p>
+            </div>
+
+            <?php if ('staff-profile-saved' === $notice) : ?>
+
+                <div class="hom-alert hom-alert-success">
+                    تنظیمات شخص با موفقیت ذخیره شد.
+                </div>
+
+            <?php elseif ('staff-profile-error' === $notice) : ?>
+
+                <div class="hom-alert hom-alert-error">
+                    <?php
+                    echo esc_html(
+                        $errors[
+                            sanitize_key(
+                                wp_unslash($_GET['staff_error'] ?? '')
+                            )
+                        ] ?? 'ذخیره اطلاعات ناموفق بود.'
+                    );
+                    ?>
+                </div>
+
+            <?php endif; ?>
+
+            <div class="hom-staff-search-bar">
+
+                <input type="search"
+                       id="hom-staff-search"
+                       placeholder="جستجوی نام، نام کاربری یا شماره همراه..."
+                       aria-label="جستجوی کارکنان"
+                       autocomplete="off">
+
+                <select id="hom-staff-role-filter"
+                        aria-label="فیلتر نقش کاربری">
+
+                    <option value="all">همه کارکنان</option>
+                    <option value="administrator">مدیران کل</option>
+                    <option value="owner">مدیران پنل فروشگاه</option>
+                    <option value="warehouse">مسئولین انبار</option>
+
+                </select>
+
+                <span id="hom-staff-result-count"
+                      aria-live="polite">
+                    <?php echo esc_html(count($profiles)); ?> نفر
+                </span>
+
+            </div>
+
+            <div id="hom-staff-no-results" hidden>
+                شخصی با مشخصات موردنظر یافت نشد.
+            </div>
+
+            <div class="hom-staff-directory-grid">
+
+                <?php foreach ($profiles as $profile) : ?>
+
+                    <article class="hom-card hom-staff-profile"
+                             data-staff-role="<?php echo esc_attr(
+                                 $profile['administrator']
+                                     ? 'administrator'
+                                     : ($profile['warehouse']
+                                         ? 'warehouse'
+                                         : 'owner')
+                             ); ?>"
+                             data-staff-search="<?php echo esc_attr(
+                                 $profile['name'] . ' '
+                                 . $profile['username'] . ' '
+                                 . ($profile['editable']
+                                     ? $profile['mobile']
+                                     : '')
+                                 . ' ' . $profile['account_role']
+                             ); ?>">
+
+                        <div class="hom-staff-profile-head">
+
+                            <span class="hom-warehouse-staff-avatar">
+                                <?php
+                                echo esc_html(
+                                    mb_substr($profile['name'], 0, 1)
+                                );
+                                ?>
+                            </span>
+
+                            <div>
+                                <h3><?php echo esc_html($profile['name']); ?></h3>
+                                <small dir="ltr">
+                                    @<?php echo esc_html($profile['username']); ?>
+                                </small>
+
+                                <span class="hom-staff-main-role">
+                                    <?php echo esc_html($profile['account_role']); ?>
+                                </span>
+
+                            </div>
+
+                            <span class="hom-staff-account-state <?php
+                                echo $profile['account_active']
+                                    ? 'is-active'
+                                    : 'is-inactive';
+                            ?>">
+                                <?php
+                                echo $profile['account_active']
+                                    ? 'حساب فعال'
+                                    : 'حساب غیرفعال';
+                                ?>
+                            </span>
+
+                        </div>
+
+                        <?php if (!$profile['editable']) : ?>
+
+                            <div class="hom-staff-protected">
+
+                                <strong>حساب محافظت‌شده مدیر کل</strong>
+
+                                <p>
+                                    تغییر مسئولیت‌ها، شماره همراه و تنظیمات
+                                    پیامکی این حساب فقط توسط مدیر کل امکان‌پذیر است.
+                                </p>
+
+                            </div>
+
+                        <?php else : ?>
+
+                        <form method="post"
+                              action="<?php echo esc_url(HOM_Router::panel_url()); ?>">
+
+                            <input type="hidden"
+                                   name="hom_action"
+                                   value="hom_save_staff_profile">
+
+                            <input type="hidden"
+                                   name="user_id"
+                                   value="<?php echo esc_attr($profile['user_id']); ?>">
+
+                            <?php
+                            wp_nonce_field(
+                                'hom_save_staff_profile_' . $profile['user_id']
+                            );
+                            ?>
+
+                            <fieldset class="hom-staff-fieldset">
+
+                                <legend>مسئولیت‌ها</legend>
+
+                                <?php if ($profile['warehouse']) : ?>
+
+                                    <span class="hom-staff-role-tag">
+                                        مسئول تأیید انبار
+                                    </span>
+
+                                    <p class="hom-staff-note">
+                                        دسترسی انبار مستقل از مدیریت فروشگاه است.
+                                    </p>
+
+                                <?php else : ?>
+
+                                    <?php foreach ($roles as $key => $label) : ?>
+
+                                        <?php if ('warehouse' === $key) continue; ?>
+
+                                        <label class="hom-staff-check">
+                                            <input type="checkbox"
+                                                   name="responsibilities[]"
+                                                   value="<?php echo esc_attr($key); ?>"
+                                                <?php checked(
+                                                    in_array(
+                                                        $key,
+                                                        $profile['responsibilities'],
+                                                        true
+                                                    )
+                                                ); ?>>
+                                            <span><?php echo esc_html($label); ?></span>
+                                        </label>
+
+                                    <?php endforeach; ?>
+
+                                <?php endif; ?>
+
+                            </fieldset>
+
+                            <label class="hom-field">
+                                <span>شماره همراه برای اطلاع‌رسانی</span>
+                                <input type="tel"
+                                       name="mobile"
+                                       dir="ltr"
+                                       inputmode="tel"
+                                       maxlength="24"
+                                       placeholder="09xxxxxxxxx"
+                                       value="<?php echo esc_attr($profile['mobile']); ?>">
+                            </label>
+
+                            <label class="hom-staff-check hom-staff-sms-toggle">
+                                <input type="checkbox"
+                                       name="sms_enabled"
+                                       value="1"
+                                    <?php checked($profile['sms_enabled']); ?>>
+                                <span>دریافت پیامک فعال باشد</span>
+                            </label>
+
+                            <fieldset class="hom-staff-fieldset">
+
+                                <legend>رویدادهای پیامکی</legend>
+
+                                <?php foreach ($events as $key => $label) : ?>
+
+                                    <label class="hom-staff-check">
+                                        <input type="checkbox"
+                                               name="events[]"
+                                               value="<?php echo esc_attr($key); ?>"
+                                            <?php checked(
+                                                in_array(
+                                                    $key,
+                                                    $profile['events'],
+                                                    true
+                                                )
+                                            ); ?>>
+                                        <span><?php echo esc_html($label); ?></span>
+                                    </label>
+
+                                <?php endforeach; ?>
+
+                            </fieldset>
+
+                            <button type="submit"
+                                    class="hom-button hom-button-primary hom-button-full">
+                                ذخیره تنظیمات شخص
+                            </button>
+
+                        </form>
+
+                        <?php endif; ?>
+
+                    </article>
+
+                <?php endforeach; ?>
+
+            </div>
+
+        </section>
+
+        <?php
+    }
+
     public static function render() {
 
         if (
@@ -130,17 +405,16 @@ final class HOM_Warehouse_Staff_View {
             <div>
 
                 <span class="hom-eyebrow">
-                    WAREHOUSE ACCESS
+                    ROLES & RESPONSIBILITIES
                 </span>
 
                 <h1>
-                    مسئولین تأیید انبار
+                    نقش‌ها و مسئولیت‌ها
                 </h1>
 
                 <p>
-                    افرادی که اجازه اسکن QR،
-                    کنترل اقلام و تأیید نهایی انبار را دارند
-                    از این بخش مدیریت می‌شوند.
+                    مدیریت متمرکز مسئولیت کارکنان، اطلاع‌رسانی پیامکی
+                    و حساب‌های مستقل تأیید انبار.
                 </p>
 
                 <a
@@ -153,7 +427,7 @@ final class HOM_Warehouse_Staff_View {
                 >
                     <span aria-hidden="true">?</span>
                     <span>
-                        راهنمای مسئولین تأیید انبار
+                        راهنمای تنظیم نقش‌ها و مسئولیت‌ها
                     </span>
                 </a>
 
@@ -207,6 +481,13 @@ final class HOM_Warehouse_Staff_View {
 
         <?php endif; ?>
 
+
+        <?php self::render_directory(); ?>
+
+        <div class="hom-staff-directory-heading">
+            <h2>مدیریت حساب‌های مستقل انبار</h2>
+            <p>ایجاد، فعال‌سازی و غیرفعال‌سازی مسئولین تأیید انبار.</p>
+        </div>
 
         <section class="hom-warehouse-staff-summary">
 

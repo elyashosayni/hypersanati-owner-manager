@@ -485,17 +485,11 @@ final class HOM_Order_Fulfillment_View {
 
                             <?php if ('processing' === $status) : ?>
 
-                                <button
-                                    type="submit"
-                                    name="fulfillment_action"
-                                    value="ready"
-                                    class="
-                                        hom-button
-                                        hom-button-primary
-                                    "
-                                >
-                                    آماده ارسال
-                                </button>
+                                <div class="hom-alert hom-alert-warning">
+                                    سفارش در انتظار کنترل نهایی انبار است.
+                                    انباردار باید با حساب اختصاصی خود
+                                    تمام اقلام سفارش را تأیید کند.
+                                </div>
 
                             <?php endif; ?>
 

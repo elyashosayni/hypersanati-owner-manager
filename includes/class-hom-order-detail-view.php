@@ -15,6 +15,38 @@ final class HOM_Order_Detail_View {
             return;
         }
 
+        $lifecycle_state =
+            HOM_Order_Lifecycle::state($order);
+
+        $lifecycle_actions =
+            HOM_Order_Lifecycle::allowed_actions($order);
+
+        $lifecycle_reasons =
+            HOM_Order_Lifecycle::protection_reasons($order);
+
+        $reactivation_status =
+            HOM_Order_Lifecycle::reactivation_status($order);
+
+        $reactivation_label =
+            $reactivation_status
+                ? HOM_Orders::status_label($reactivation_status)
+                : '';
+
+        $lifecycle_labels = [
+            'cancel' => 'لغو پرونده',
+            'reactivate' => 'فعال‌سازی مجدد پرونده',
+            'delete_permanently' => 'حذف دائمی پرونده',
+            'archive' => 'انتقال به بایگانی',
+            'trash' => 'انتقال به سطل زباله',
+            'restore' => 'بازگردانی پرونده',
+        ];
+
+        $lifecycle_state_labels = [
+            'active' => 'فعال',
+            'archived' => 'بایگانی‌شده',
+            'trashed' => 'در سطل زباله',
+        ];
+
         $can_price =
             current_user_can(
                 HOM_Capabilities::CAP_MANAGE_PREINVOICES
@@ -321,6 +353,261 @@ final class HOM_Order_Detail_View {
 
             </div>
 
+
+
+            <?php if (HOM_Order_Lifecycle::can_manage()) : ?>
+
+                <section
+                    class="hom-order-lifecycle-panel"
+                    data-order-id="<?php echo esc_attr($order->get_id()); ?>"
+                    data-nonce="<?php echo esc_attr(wp_create_nonce('hom_order_lifecycle_' . $order->get_id())); ?>"
+                    data-url="<?php echo esc_url(HOM_Router::panel_url()); ?>"
+                >
+
+                    <div class="hom-order-lifecycle-heading">
+
+                        <strong>مدیریت پرونده</strong>
+
+                        <span class="hom-order-lifecycle-state">
+                            <?php
+                            echo esc_html(
+                                $lifecycle_state_labels[$lifecycle_state]
+                                ?? 'نامشخص'
+                            );
+                            ?>
+                        </span>
+
+                    </div>
+
+                    <?php if (
+                        'cancelled' === $order->get_status()
+                        && 'active' === $lifecycle_state
+                        && !$reactivation_label
+                        && !$lifecycle_reasons
+                    ) : ?>
+
+                        <div class="hom-alert hom-alert-warning">
+                            سابقه معتبر مرحله پیش از لغو پیدا نشد.
+                            برای جلوگیری از انتقال اشتباه، فعال‌سازی
+                            مجدد این پرونده امکان‌پذیر نیست.
+                            در صورت نیاز، پرونده جدید ایجاد کنید.
+                        </div>
+
+                    <?php endif; ?>
+
+                    <?php if ('trashed' === $lifecycle_state) : ?>
+
+                        <div class="hom-alert hom-alert-warning">
+                            <?php if (HOM_Order_Lifecycle::can_permanently_delete($order)) : ?>
+                                این پرونده آزمایشی است و امکان حذف دائمی آن وجود دارد.
+                                حذف دائمی قابل بازگشت نیست.
+                            <?php else : ?>
+                                حذف دائمی فقط برای پرونده‌های آزمایشی
+                                فاقد سابقه مالی و اجرایی مجاز است.
+                                این پرونده باید در سطل زباله باقی بماند
+                                یا بازگردانی شود.
+                            <?php endif; ?>
+                        </div>
+
+                    <?php endif; ?>
+
+                    <?php if ($reactivation_label) : ?>
+
+                        <div class="hom-lifecycle-reactivation-info">
+                            <strong>امکان فعال‌سازی مجدد پرونده</strong>
+                            <p>
+                                این پرونده می‌تواند به مرحله
+                                «<?php echo esc_html($reactivation_label); ?>»
+                                بازگردد.
+                            </p>
+                        </div>
+
+                    <?php endif; ?>
+
+                    <?php if ($lifecycle_actions) : ?>
+
+                        <div class="hom-order-lifecycle-actions">
+
+                            <?php foreach ($lifecycle_actions as $action) : ?>
+
+                                <button
+                                    type="button"
+                                    class="hom-order-lifecycle-button hom-lifecycle-<?php echo esc_attr($action); ?>"
+                                    data-operation="<?php echo esc_attr($action); ?>"
+                                    data-target-label="<?php echo esc_attr('reactivate' === $action ? $reactivation_label : ''); ?>"
+                                    disabled
+                                >
+                                    <?php echo esc_html($lifecycle_labels[$action]); ?>
+                                </button>
+
+                            <?php endforeach; ?>
+
+                        </div>
+
+                    <?php elseif ($lifecycle_reasons) : ?>
+
+                        <div class="hom-order-lifecycle-protected">
+
+                            <strong>🔒 محدودیت عملیات و راهنمای پیگیری</strong>
+
+                            <?php foreach ($lifecycle_reasons as $reason) : ?>
+
+                                <p><?php echo esc_html($reason); ?></p>
+
+                            <?php endforeach; ?>
+
+                        </div>
+
+                    <?php endif; ?>
+
+                </section>
+
+            <?php endif; ?>
+
+
+            <?php if (HOM_Order_Followup::can_manage($order)) : ?>
+
+                <?php
+                $followup = HOM_Order_Followup::presentation(
+                    HOM_Order_Followup::data($order)
+                );
+                $outcomes = HOM_Order_Followup::outcomes();
+                ?>
+
+                <section class="hom-followup-panel">
+
+                    <div class="hom-followup-heading">
+                        <strong>پیگیری پرداخت ناموفق</strong>
+                        <span class="hom-followup-status hom-followup-color-<?php
+                            echo esc_attr($followup['color']);
+                        ?>">
+                            <?php echo esc_html(
+                                $followup['label']
+                                ?? 'در انتظار پیگیری'
+                            ); ?>
+                        </span>
+                    </div>
+
+                    <p class="hom-followup-description">
+                        وضعیت پرداخت را بررسی کنید و در صورت نیاز
+                        با مشتری تماس بگیرید. نتیجه پیگیری را ثبت کنید.
+                    </p>
+
+                    <div class="hom-followup-last-result"
+                         <?php echo empty($followup['outcome']) ? 'hidden' : ''; ?>>
+
+                        <strong>آخرین نتیجه ثبت‌شده</strong>
+
+                        <p class="hom-followup-last-note"><?php
+                            echo esc_html($followup['note'] ?? '');
+                        ?></p>
+
+                        <div class="hom-followup-last-actor"><?php
+                            echo esc_html(
+                                !empty($followup['actor_name'])
+                                    ? 'ثبت‌کننده: ' . $followup['actor_name']
+                                    : ''
+                            );
+                        ?></div>
+
+                        <small class="hom-followup-last-date"><?php
+                            echo esc_html(
+                                $followup['display_date'] ?? ''
+                            );
+                        ?></small>
+
+                    </div>
+
+                    <form class="hom-followup-form"
+                          method="post"
+                          action="<?php echo esc_url(HOM_Router::panel_url()); ?>">
+
+                        <input type="hidden"
+                               name="hom_action"
+                               value="hom_order_followup">
+
+                        <input type="hidden"
+                               name="order_id"
+                               value="<?php echo esc_attr($order->get_id()); ?>">
+
+                        <input type="hidden"
+                               name="nonce"
+                               value="<?php echo esc_attr(
+                                   wp_create_nonce(
+                                       'hom_order_followup_' . $order->get_id()
+                                   )
+                               ); ?>">
+
+                        <label>
+                            نتیجه پیگیری
+
+                            <select name="outcome" required>
+
+                                <option value="">
+                                    انتخاب نتیجه پیگیری
+                                </option>
+
+                                <?php foreach ($outcomes as $key => $label) : ?>
+
+                                    <option value="<?php echo esc_attr($key); ?>">
+                                        <?php echo esc_html($label); ?>
+                                    </option>
+
+                                <?php endforeach; ?>
+
+                            </select>
+                        </label>
+
+                        <label>
+                            توضیحات پیگیری
+
+                            <textarea name="note"
+                                      rows="3"
+                                      maxlength="1000"
+                                      required
+                                      placeholder="نتیجه تماس یا بررسی پرداخت را ثبت کنید..."></textarea>
+                        </label>
+
+                        <button type="submit"
+                                class="hom-followup-submit"
+                                disabled>
+                            ثبت نتیجه پیگیری
+                        </button>
+
+                    </form>
+
+                    <div class="hom-followup-sms">
+
+                        <button
+                            type="button"
+                            class="hom-followup-sms-button"
+                            data-order-id="<?php echo esc_attr($order->get_id()); ?>"
+                            data-url="<?php echo esc_url(HOM_Router::panel_url()); ?>"
+                            data-nonce="<?php echo esc_attr(
+                                wp_create_nonce(
+                                    'hom_order_followup_sms_' . $order->get_id()
+                                )
+                            ); ?>"
+                            disabled
+                        >
+                            ارسال پیامک پیگیری به مشتری
+                        </button>
+
+                        <small>
+                            ابتدا نتیجه پیگیری را ثبت کنید.
+                            پیامک فقط پس از تأیید شما در صف قرار می‌گیرد.
+                        </small>
+
+                    </div>
+
+                    <small class="hom-followup-warning">
+                        ثبت پیگیری به معنی تأیید پرداخت، لغو سفارش
+                        یا ارسال پیامک نیست.
+                    </small>
+
+                </section>
+
+            <?php endif; ?>
 
             <div class="hom-order-quick-actions">
 
